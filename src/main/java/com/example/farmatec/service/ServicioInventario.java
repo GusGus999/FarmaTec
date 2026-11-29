@@ -62,6 +62,7 @@ public class ServicioInventario {
         return "SUFICIENTE: Inventario saludable (" + stockVigente + " pz disponibles).";
     }
 
+
     public List<Medicamento> consultarProductos(String criterio) {
         return medRepo.buscarPorNombreOMarca(criterio);
     }

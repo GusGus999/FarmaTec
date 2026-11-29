@@ -9,6 +9,7 @@
     <version>1.0-SNAPSHOT</version>
     <name>FarmaTec</name>
 
+
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.12.1</junit.version>

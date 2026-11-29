@@ -8,6 +8,7 @@ import java.util.List;
 
 public class ControladorInventario {
 
+
     private final ServicioInventario servicioInventario = new ServicioInventario();
     private int idSesionActiva = 1; // Se actualiza al iniciar sesión
 

@@ -125,6 +125,7 @@
                     </VBox>
                 </HBox>
 
+
                 <VBox spacing="10" alignment="CENTER" style="-fx-padding: 10 0 0 0;">
                     <Button fx:id="btnGuardar" text="✓ Actualizar Producto" onAction="#onGuardarClick"
                             style="-fx-background-color: #83A370; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand;"

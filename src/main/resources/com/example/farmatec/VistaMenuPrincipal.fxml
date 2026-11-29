@@ -130,6 +130,7 @@
                             style="-fx-background-color: #C9C093; -fx-text-fill: #2B2618; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 7; -fx-cursor: hand;"/>
                 </VBox>
             </GridPane>
+
         </VBox>
     </center>
 </BorderPane>
