@@ -6,7 +6,6 @@ public class Medicamento {
     private String marca;
     private String nombre;
     private String concentracion;
-
     private String presentacion;
     private double precioCompra;
     private double precioVenta;

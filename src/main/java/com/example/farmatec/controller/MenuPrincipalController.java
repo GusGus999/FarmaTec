@@ -76,7 +76,6 @@ public class MenuPrincipalController {
             stage.setTitle("FarmaTec - CU01 Gestión de Inventario");
             stage.centerOnScreen();
         } catch (Exception e) {
-
             e.printStackTrace();
         }
     }

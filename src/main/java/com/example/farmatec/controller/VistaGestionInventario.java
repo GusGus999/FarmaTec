@@ -221,7 +221,6 @@ public class VistaGestionInventario {
         txtPresentacion.clear();
         txtPrecioCompra.clear();
         txtPrecioVenta.clear();
-
     }
 
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String contenido) {
