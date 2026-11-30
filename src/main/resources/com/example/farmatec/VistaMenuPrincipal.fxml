@@ -110,24 +110,17 @@
                             style="-fx-background-color: #879C8D; -fx-text-fill: #1F2D24; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 7; -fx-cursor: hand;"/>
                 </VBox>
 
-                <!-- CU04: Alertas Tempranas y Remates (PENDIENTE) -->
-                <VBox spacing="12" GridPane.columnIndex="1" GridPane.rowIndex="1"
-                      style="-fx-background-color: #FFFFFF; -fx-padding: 22; -fx-background-radius: 12; -fx-border-color: #C9BFA0; -fx-border-width: 2; -fx-border-style: dashed; -fx-border-radius: 12;">
+                <!-- MÓDULO LISTO: CU04 ALERTAS Y PROMOCIONES -->
+                <VBox spacing="10.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #89A194; -fx-border-width: 2.5; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 20;" GridPane.columnIndex="1" GridPane.rowIndex="1">
                     <HBox alignment="CENTER_LEFT">
-                        <Label text="⌛ PENDIENTE • CU04"
-                               style="-fx-background-color: #C47B2B; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 5 12; -fx-background-radius: 12;"/>
+                        <Label style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 4 10; -fx-background-radius: 10; -fx-font-size: 11px;" text="✓ MÓDULO LISTO • CU04" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label style="-fx-text-fill: #5A5260; -fx-font-size: 11px; -fx-font-weight: bold;" text="Acceso: Administrador" />
                     </HBox>
-
-                    <Label text="Alertas Tempranas y Remates"
-                           style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #1A1A1A;"/>
-                    <Label text="[Espacio reservado - Perla] Aquí irá el panel semaforizado por caducidad, asignación de descuentos temporales y baja por merma."
-                           wrapText="true" style="-fx-font-size: 13px; -fx-text-fill: #555555;"/>
-
-                    <Region VBox.vgrow="ALWAYS"/>
-
-                    <Button text="Ver estado del módulo CU04"
-                            onAction="#mostrarModuloEnConstruccion" maxWidth="Infinity"
-                            style="-fx-background-color: #C9C093; -fx-text-fill: #2B2618; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 7; -fx-cursor: hand;"/>
+                    <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #322938;" text="Alertas Tempranas y Remates" />
+                    <Label style="-fx-font-size: 13px; -fx-text-fill: #5A5260;" text="Panel semaforizado por caducidad, asignación de descuentos temporales y baja de lotes vencidos por merma." wrapText="true" />
+                    <Region VBox.vgrow="ALWAYS" />
+                    <Button maxWidth="1.7976931348623157E308" onAction="#abrirAlertasPromociones" style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 8; -fx-cursor: hand;" text="Entrar a Alertas y Remates →" />
                 </VBox>
             </GridPane>
 

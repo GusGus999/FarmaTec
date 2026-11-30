@@ -79,4 +79,17 @@ public class MenuPrincipalController {
             e.printStackTrace();
         }
     }
+
+    @FXML
+    public void abrirAlertasPromociones() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaAlertasPromociones.fxml"));
+            Stage stage = (Stage) btnAbrirCu03.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), 1120, 700));
+            stage.setTitle("FarmaTec - CU04 Alertas Tempranas y Remates");
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }
