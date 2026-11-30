@@ -12,7 +12,7 @@ public class Medicamento {
     private String ubicacion;
 
     public Medicamento() {}
-
+ 
     public Medicamento(int idMedicamento, String codigoBarras, String marca, String nombre,
                        String concentracion, String presentacion, double precioCompra,
                        double precioVenta, String ubicacion) {

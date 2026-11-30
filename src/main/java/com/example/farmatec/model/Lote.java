@@ -3,7 +3,7 @@ package com.example.farmatec.model;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
-
+ 
 public class Lote {
     private int idLote;
     private int idMedicamento;
@@ -13,7 +13,7 @@ public class Lote {
     private LocalDateTime fechaIngreso;
     private String estado; // "Vigente", "Proximo a vencer", "Caducado", "Agotado"
 
-    // Campos de apoyo para mostrar en tablas de JavaFX
+
     private String nombreMedicamento;
     private String ubicacionMedicamento;
     private double precioVentaBase;
