@@ -5,59 +5,108 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<HBox prefHeight="500.0" prefWidth="860.0" style="-fx-background-color: #322938; -fx-font-family: 'Segoe UI', sans-serif;"
+<HBox prefHeight="540.0" prefWidth="900.0" style="-fx-background-color: #322938; -fx-font-family: 'Segoe UI', sans-serif;"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.example.farmatec.controller.LoginController">
 
-    <!-- Panel Izquierdo: Identidad del Sistema -->
-    <VBox prefWidth="380.0" spacing="16.0" style="-fx-background-color: #CFC89A;">
+    <!-- Panel Izquierdo: Identidad Visual -->
+    <VBox prefWidth="400.0" spacing="20.0" style="-fx-background-color: #322938;">
         <padding>
-            <Insets bottom="36.0" left="32.0" right="32.0" top="36.0" />
+            <Insets bottom="38.0" left="36.0" right="36.0" top="38.0" />
         </padding>
 
-        <Label style="-fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #322938;" text="FarmaTec" />
-        <Label style="-fx-font-size: 13px; -fx-text-fill: #322938;" text="Sistema de Gestión de Inventario y Punto de Venta con Rotación FEFO y Control de Caducidades." wrapText="true" />
+        <!-- Logo / Emblema -->
+        <HBox alignment="CENTER_LEFT" spacing="14.0">
+            <StackPane prefHeight="48.0" prefWidth="48.0" style="-fx-background-color: #89A194; -fx-background-radius: 12;">
+                <Label style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #322938;" text="✚" />
+            </StackPane>
+            <VBox spacing="2.0">
+                <Label style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #CFC89A;" text="FarmaTec" />
+                <Label style="-fx-font-size: 12px; -fx-text-fill: #89A194; -fx-font-weight: bold;" text="GESTIÓN FARMACÉUTICA INTEGRAL" />
+            </VBox>
+        </HBox>
 
-        <VBox spacing="2.0" style="-fx-background-color: rgba(50,41,56,0.08); -fx-background-radius: 8; -fx-border-color: #89A194; -fx-border-width: 0 0 0 4; -fx-padding: 8 12;">
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #322938; -fx-font-size: 12px;" text="Rotación FEFO Automática" />
-            <Label style="-fx-text-fill: #322938; -fx-font-size: 11px;" text="Prioriza en caja el lote más próximo a vencer." />
-        </VBox>
+        <Label style="-fx-font-size: 13px; -fx-text-fill: #E6E1D3; -fx-line-spacing: 3;"
+               text="Plataforma integral para el despacho ágil en mostrador, control de existencias por lote y monitoreo preventivo de caducidades."
+               wrapText="true" />
 
-        <VBox spacing="2.0" style="-fx-background-color: rgba(50,41,56,0.08); -fx-background-radius: 8; -fx-border-color: #89A194; -fx-border-width: 0 0 0 4; -fx-padding: 8 12;">
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #322938; -fx-font-size: 12px;" text="Semaforización Preventiva" />
-            <Label style="-fx-text-fill: #322938; -fx-font-size: 11px;" text="Alertas a 30, 60 y 90 días para remates oportunos." />
-        </VBox>
+        <Separator opacity="0.18" />
 
-        <VBox spacing="2.0" style="-fx-background-color: rgba(50,41,56,0.08); -fx-background-radius: 8; -fx-border-color: #89A194; -fx-border-width: 0 0 0 4; -fx-padding: 8 12;">
-            <Label style="-fx-font-weight: bold; -fx-text-fill: #322938; -fx-font-size: 12px;" text="Control de Lotes y Caducidades" />
-            <Label style="-fx-text-fill: #322938; -fx-font-size: 11px;" text="Trazabilidad completa desde recepción hasta venta." />
+        <!-- Tarjetas de Características -->
+        <VBox spacing="12.0">
+            <HBox alignment="CENTER_LEFT" spacing="12.0" style="-fx-background-color: rgba(255,255,255,0.06); -fx-background-radius: 10; -fx-padding: 12 14;">
+                <Label style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 4 9; -fx-background-radius: 8;" text="01" />
+                <VBox spacing="2.0">
+                    <Label style="-fx-font-weight: bold; -fx-text-fill: #FFFFFF; -fx-font-size: 13px;" text="Despacho Inteligente" />
+                    <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 11px;" text="Prioriza automáticamente los lotes próximos a vencer." wrapText="true" />
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="12.0" style="-fx-background-color: rgba(255,255,255,0.06); -fx-background-radius: 10; -fx-padding: 12 14;">
+                <Label style="-fx-background-color: #CC883A; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 4 9; -fx-background-radius: 8;" text="02" />
+                <VBox spacing="2.0">
+                    <Label style="-fx-font-weight: bold; -fx-text-fill: #FFFFFF; -fx-font-size: 13px;" text="Alertas y Remates" />
+                    <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 11px;" text="Semáforo preventivo para promociones oportunas." wrapText="true" />
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_LEFT" spacing="12.0" style="-fx-background-color: rgba(255,255,255,0.06); -fx-background-radius: 10; -fx-padding: 12 14;">
+                <Label style="-fx-background-color: #CFC89A; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 4 9; -fx-background-radius: 8;" text="03" />
+                <VBox spacing="2.0">
+                    <Label style="-fx-font-weight: bold; -fx-text-fill: #FFFFFF; -fx-font-size: 13px;" text="Trazabilidad por Lote" />
+                    <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 11px;" text="Control completo desde recepción hasta venta." wrapText="true" />
+                </VBox>
+            </HBox>
         </VBox>
 
         <Region VBox.vgrow="ALWAYS" />
-        <Label style="-fx-font-weight: bold; -fx-text-fill: #322938; -fx-font-size: 12px;" text="● Base de Datos MySQL: farmatec" />
+
+        <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <Label style="-fx-text-fill: #89A194; -fx-font-size: 12px;" text="●" />
+            <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 12px;" text="Sistema listo para operar" />
+        </HBox>
     </VBox>
 
-    <!-- Panel Derecho: Formulario de Acceso -->
-    <VBox alignment="CENTER_LEFT" spacing="14.0" style="-fx-background-color: #F5F4EE;" HBox.hgrow="ALWAYS">
+    <!-- Panel Derecho: Tarjeta de Acceso -->
+    <VBox alignment="CENTER" style="-fx-background-color: #F5F4EE;" HBox.hgrow="ALWAYS">
         <padding>
-            <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
+            <Insets bottom="36.0" left="44.0" right="44.0" top="36.0" />
         </padding>
 
-        <Label style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #322938;" text="Iniciar Sesión" />
-        <Label style="-fx-font-size: 13px; -fx-text-fill: #5A5260;" text="Seleccione su usuario e ingrese su credencial de acceso." />
+        <VBox maxWidth="380.0" spacing="16.0"
+              style="-fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-color: #E2DFD2; -fx-border-width: 1.5; -fx-border-radius: 14; -fx-padding: 32;">
 
-        <Label style="-fx-font-weight: bold; -fx-text-fill: #322938;" text="Usuario Registrado:" />
-        <ComboBox fx:id="cmbUsuario" maxWidth="1.7976931348623157E308" onAction="#actualizarSugerenciaPass" style="-fx-background-color: #FFFFFF; -fx-border-color: #CFC89A; -fx-border-width: 2; -fx-border-radius: 6;" />
+            <VBox spacing="4.0">
+                <Label style="-fx-font-size: 25px; -fx-font-weight: bold; -fx-text-fill: #322938;" text="Bienvenido" />
+                <Label style="-fx-font-size: 13px; -fx-text-fill: #5A5260;" text="Inicie sesión con su cuenta de personal autorizado." wrapText="true" />
+            </VBox>
 
-        <Label style="-fx-font-weight: bold; -fx-text-fill: #322938;" text="Credencial / Contraseña:" />
-        <PasswordField fx:id="txtCredencial" onAction="#iniciarSesion" promptText="Ingrese su contraseña..." style="-fx-background-color: #FFFFFF; -fx-border-color: #CFC89A; -fx-border-width: 2; -fx-border-radius: 6;" />
+            <Separator />
 
-        <Button maxWidth="1.7976931348623157E308" onAction="#iniciarSesion" style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 12; -fx-background-radius: 8; -fx-cursor: hand;" text="Entrar al Sistema" />
+            <VBox spacing="6.0">
+                <Label style="-fx-font-weight: bold; -fx-text-fill: #322938; -fx-font-size: 12px;" text="USUARIO" />
+                <ComboBox fx:id="cmbUsuario" maxWidth="1.7976931348623157E308" onAction="#actualizarSugerenciaPass" prefHeight="40.0"
+                          style="-fx-background-color: #F9F8F4; -fx-border-color: #CFC89A; -fx-border-width: 1.5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 13px;" />
+            </VBox>
 
-        <Label fx:id="lblMensajeError" style="-fx-text-fill: #A14016; -fx-font-weight: bold;" wrapText="true" />
+            <VBox spacing="6.0">
+                <Label style="-fx-font-weight: bold; -fx-text-fill: #322938; -fx-font-size: 12px;" text="CONTRASEÑA" />
+                <PasswordField fx:id="txtCredencial" onAction="#iniciarSesion" prefHeight="40.0" promptText="Ingrese su contraseña..."
+                               style="-fx-background-color: #F9F8F4; -fx-border-color: #CFC89A; -fx-border-width: 1.5; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 13px; -fx-padding: 0 12;" />
+            </VBox>
+
+            <Button maxWidth="1.7976931348623157E308" onAction="#iniciarSesion" prefHeight="44.0"
+                    style="-fx-background-color: #322938; -fx-text-fill: #CFC89A; -fx-font-weight: bold; -fx-font-size: 14px; -fx-background-radius: 8; -fx-cursor: hand;"
+                    text="Ingresar al Sistema  →" />
+
+            <Label fx:id="lblMensajeError" alignment="CENTER" maxWidth="1.7976931348623157E308"
+                   style="-fx-text-fill: #A14016; -fx-font-weight: bold; -fx-font-size: 12px;" wrapText="true" />
+        </VBox>
     </VBox>
 </HBox>

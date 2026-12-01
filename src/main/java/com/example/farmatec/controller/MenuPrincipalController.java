@@ -92,4 +92,17 @@ public class MenuPrincipalController {
             e.printStackTrace();
         }
     }
+
+    @FXML
+    public void abrirPuntoVenta() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaPuntoVenta.fxml"));
+            Stage stage = (Stage) btnAbrirCu03.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), 1120, 700));
+            stage.setTitle("FarmaTec - CU02 Punto de Venta FEFO");
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }

@@ -58,17 +58,17 @@ public class LoginController {
         if (sesion != null) {
             SesionManager.setSesionActual(sesion);
             try {
-                FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaMenuPrincipal.fxml"));
+                FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaPuntoVenta.fxml"));
                 Stage stage = (Stage) cmbUsuario.getScene().getWindow();
-                stage.setScene(new Scene(loader.load(), 1040, 660));
-                stage.setTitle("FarmaTec - Menú Principal");
+                stage.setScene(new Scene(loader.load(), 1140, 710));
+                stage.setTitle("FarmaTec - Punto de Venta");
                 stage.centerOnScreen();
             } catch (Exception e) {
-                lblMensajeError.setText("Error al cargar el menú principal: " + e.getMessage());
+                lblMensajeError.setText("Error al iniciar el módulo de ventas: " + e.getMessage());
                 e.printStackTrace();
             }
         } else {
-            lblMensajeError.setText("⛔ Credencial incorrecta o sin conexión a MySQL.");
+            lblMensajeError.setText("⛔ Credencial incorrecta o sin conexión a la base de datos.");
         }
     }
 }

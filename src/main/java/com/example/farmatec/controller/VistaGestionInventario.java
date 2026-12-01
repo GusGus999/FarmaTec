@@ -230,4 +230,31 @@ public class VistaGestionInventario {
         alerta.setContentText(contenido);
         alerta.showAndWait();
     }
+
+    @FXML
+    public void irAVentas() {
+        cambiarVista("VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710);
+    }
+
+    @FXML
+    public void irACompras() {
+        cambiarVista("VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710);
+    }
+
+    @FXML
+    public void irAAlertas() {
+        cambiarVista("VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710);
+    }
+
+    private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource(fxml));
+            Stage stage = (Stage) tablaMedicamentos.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), ancho, alto));
+            stage.setTitle(titulo);
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }

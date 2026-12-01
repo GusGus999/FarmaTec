@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="710.0" prefWidth="1140.0" style="-fx-background-color: #F5F4EE; -fx-font-family: 'Segoe UI', sans-serif;"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.farmatec.controller.PuntoVentaController">
+
+    <top>
+        <VBox>
+            <!-- Barra de Navegación Unificada -->
+            <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #322938; -fx-padding: 12 24;">
+                <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 22px; -fx-font-weight: bold;" text="FarmaTec" />
+                <Label style="-fx-text-fill: #6D6273; -fx-font-size: 18px;" text="|" />
+
+                <Button style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6;" text="Punto de Venta" />
+                <Button onAction="#irAInventario" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Inventario" />
+                <Button onAction="#irACompras" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Recepción Compras" />
+                <Button onAction="#irAAlertas" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Alertas y Remates" />
+
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblCajero" style="-fx-text-fill: #CFC89A; -fx-font-weight: bold; -fx-font-size: 12px;" text="Caja Activa" />
+                <Button onAction="#volverAlMenu" style="-fx-background-color: #CFC89A; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6; -fx-cursor: hand;" text="Inicio" />
+                <Button onAction="#cerrarSesion" style="-fx-background-color: #A14016; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6; -fx-cursor: hand;" text="Salir" />
+            </HBox>
+
+            <!-- Banner de Promociones Vigentes -->
+            <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #CC883A; -fx-padding: 8 24;">
+                <Label style="-fx-background-color: #322938; -fx-text-fill: #CFC89A; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 3 8; -fx-background-radius: 6;" text="PROMOCIONES VIGENTES" />
+                <Label fx:id="lblPromocionesActivas" style="-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 12px;" text="Cargando promociones vigentes..." />
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="14.0">
+            <padding>
+                <Insets bottom="20.0" left="24.0" right="24.0" top="16.0" />
+            </padding>
+
+            <!-- Alerta de Producto Caducado -->
+            <HBox fx:id="boxAlertaCaducado" alignment="CENTER_LEFT" managed="false" spacing="12.0" visible="false"
+                  style="-fx-background-color: #A14016; -fx-padding: 12 18; -fx-background-radius: 10;">
+                <Label fx:id="lblMensajeCaducado" style="-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 13px;" text="⛔ VENTA BLOQUEADA: Medicamento caducado." wrapText="true" HBox.hgrow="ALWAYS" />
+                <Button onAction="#cerrarAlertaCaducado" style="-fx-background-color: #FFFFFF; -fx-text-fill: #A14016; -fx-font-weight: bold; -fx-padding: 5 12; -fx-background-radius: 6; -fx-cursor: hand;" text="Entendido" />
+            </HBox>
+
+            <!-- Escáner + Lote Prioritario FEFO -->
+            <HBox spacing="16.0">
+                <VBox spacing="8.0" style="-fx-background-color: #CFC89A; -fx-padding: 16; -fx-background-radius: 12;" HBox.hgrow="ALWAYS">
+                    <Label style="-fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 14px;" text="Escanear Código de Barras o Buscar Medicamento:" />
+                    <HBox spacing="8.0">
+                        <TextField fx:id="txtCodigoONombre" onAction="#capturarCodigoBarras" promptText="Ej. 7501008491234 o Paracetamol..." style="-fx-background-color: #FFFFFF; -fx-border-color: #322938; -fx-border-radius: 6; -fx-background-radius: 6;" HBox.hgrow="ALWAYS" />
+                        <Button onAction="#capturarCodigoBarras" style="-fx-background-color: #322938; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 8 16; -fx-background-radius: 6; -fx-cursor: hand;" text="+ Agregar" />
+                        <Button onAction="#buscarUbicacionPorNombre" style="-fx-background-color: #CC883A; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 8 14; -fx-background-radius: 6; -fx-cursor: hand;" text="Ver Ubicación" />
+                    </HBox>
+                    <Label style="-fx-text-fill: #322938; -fx-font-size: 11px;" text="Selección automática del lote vigente más próximo a vencer." />
+                </VBox>
+
+                <VBox prefWidth="430.0" spacing="6.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #89A194; -fx-border-width: 2; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14 18;">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label style="-fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 14px;" text="Lote Sugerido en Anaquel" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 3 10; -fx-background-radius: 10;" text="Prioridad FEFO" />
+                    </HBox>
+                    <Label fx:id="lblFefoProducto" style="-fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 13px;" text="Producto: Esperando lectura..." />
+                    <Label fx:id="lblFefoLoteUbicacion" style="-fx-text-fill: #322938; -fx-font-size: 12px;" text="Tomar Lote: —  |  Ubicación: —" />
+                    <Label fx:id="lblFefoCaducidadStock" style="-fx-text-fill: #5A5260; -fx-font-size: 12px;" text="Caducidad: —  |  Disponibles en lote: —" />
+                </VBox>
+            </HBox>
+
+            <!-- Carrito + Panel de Cobro -->
+            <HBox spacing="18.0" VBox.vgrow="ALWAYS">
+                <VBox spacing="8.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #E2DFD2; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 16;" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label style="-fx-text-fill: #322938; -fx-font-size: 15px; -fx-font-weight: bold;" text="Detalle de Venta Actual" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button onAction="#quitarItemSeleccionado" style="-fx-background-color: #F5F4EE; -fx-text-fill: #A14016; -fx-border-color: #A14016; -fx-border-radius: 6; -fx-background-radius: 6; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 4 10; -fx-cursor: hand;" text="Quitar seleccionado" />
+                    </HBox>
+                    <TableView fx:id="tblCarrito" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="colMedicamento" prefWidth="240.0" text="Medicamento" />
+                            <TableColumn fx:id="colLote" prefWidth="135.0" text="Lote" />
+                            <TableColumn fx:id="colCantidad" prefWidth="75.0" text="Cant." />
+                            <TableColumn fx:id="colPrecioUnit" prefWidth="115.0" text="Precio Unit." />
+                            <TableColumn fx:id="colSubtotal" prefWidth="115.0" text="Subtotal" />
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <VBox prefWidth="300.0" spacing="12.0" style="-fx-background-color: #322938; -fx-background-radius: 12; -fx-padding: 20;">
+                    <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 16px; -fx-font-weight: bold;" text="Resumen de Cobro" />
+
+                    <VBox alignment="CENTER_RIGHT" style="-fx-background-color: rgba(255,255,255,0.08); -fx-padding: 14; -fx-background-radius: 8;">
+                        <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 11px; -fx-font-weight: bold;" text="TOTAL A PAGAR" />
+                        <Label fx:id="lblTotal" style="-fx-text-fill: #89A194; -fx-font-size: 30px; -fx-font-weight: bold;" text="\$0.00" />
+                    </VBox>
+
+                    <Label style="-fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: bold;" text="Efectivo Recibido ($):" />
+                    <TextField fx:id="txtEfectivo" alignment="CENTER_RIGHT" promptText="0.00" style="-fx-background-color: #FFFFFF; -fx-font-size: 15px; -fx-font-weight: bold; -fx-background-radius: 6;" />
+
+                    <HBox alignment="CENTER_LEFT">
+                        <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 15px; -fx-font-weight: bold;" text="Cambio:" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblCambio" style="-fx-text-fill: #CFC89A; -fx-font-size: 18px; -fx-font-weight: bold;" text="\$0.00" />
+                    </HBox>
+
+                    <Region VBox.vgrow="ALWAYS" />
+
+                    <Button maxWidth="1.7976931348623157E308" onAction="#confirmarCobroVenta" style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 12; -fx-background-radius: 8; -fx-cursor: hand;" text="✓ Confirmar Cobro" />
+                    <Button maxWidth="1.7976931348623157E308" onAction="#cancelarVenta" style="-fx-background-color: #A14016; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 10; -fx-background-radius: 8; -fx-cursor: hand;" text="Cancelar Venta" />
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

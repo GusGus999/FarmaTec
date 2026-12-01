@@ -166,7 +166,7 @@ public class AlertasPromocionesController {
 
         if (ok) {
             mostrarAlerta(Alert.AlertType.INFORMATION, "Promoción Aplicada",
-                    "Descuento del " + cmbPorcentaje.getValue() + "% registrado en MySQL (Log: DESCUENTO).");
+                    "Descuento del " + cmbPorcentaje.getValue() + "% activado correctamente.");
         } else {
             mostrarAlerta(Alert.AlertType.ERROR, "Error", "No se pudo aplicar la promoción. Verifique las fechas.");
         }
@@ -183,7 +183,7 @@ public class AlertasPromocionesController {
         boolean ok = controladorInventario.registrarBajaMerma(loteSeleccionado.getIdLote(), cantidad);
         if (ok) {
             mostrarAlerta(Alert.AlertType.INFORMATION, "Baja por Merma Registrada",
-                    "El lote " + loteSeleccionado.getNumeroLote() + " fue retirado del inventario (Log: BAJA_MERMA).");
+                    "El lote " + loteSeleccionado.getNumeroLote() + " fue retirado del inventario.");
             loteSeleccionado = null;
             lblLoteSeleccionado.setText("Seleccione un lote de la tabla");
             lblDetallePrecio.setText("Precio normal: $0.00");
@@ -194,13 +194,17 @@ public class AlertasPromocionesController {
         }
     }
 
-    @FXML
-    public void volverAlMenu() {
+    @FXML public void irAVentas() { cambiarVista("VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710); }
+    @FXML public void irAInventario() { cambiarVista("VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
+    @FXML public void irACompras() { cambiarVista("VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710); }
+    @FXML public void volverAlMenu() { cambiarVista("VistaMenuPrincipal.fxml", "FarmaTec - Panel Principal", 1040, 680); }
+
+    private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
         try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaMenuPrincipal.fxml"));
+            FXMLLoader loader = new FXMLLoader(App.class.getResource(fxml));
             Stage stage = (Stage) tblLotes.getScene().getWindow();
-            stage.setScene(new Scene(loader.load(), 1040, 660));
-            stage.setTitle("FarmaTec - Menú Principal");
+            stage.setScene(new Scene(loader.load(), ancho, alto));
+            stage.setTitle(titulo);
             stage.centerOnScreen();
         } catch (Exception e) {
             e.printStackTrace();

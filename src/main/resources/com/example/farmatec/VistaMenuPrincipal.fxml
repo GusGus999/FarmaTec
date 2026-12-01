@@ -1,38 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
 <BorderPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.farmatec.controller.MenuPrincipalController"
-            prefWidth="1080.0" prefHeight="700.0"
-            style="-fx-background-color: #F5F3EE;">
+            prefWidth="1040.0" prefHeight="680.0"
+            style="-fx-background-color: #F5F4EE; -fx-font-family: 'Segoe UI', sans-serif;">
 
-    <!-- Barra superior -->
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="12" style="-fx-background-color: #2E2532; -fx-padding: 16 28;">
-            <Label text="FarmaTec" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #C9B991;"/>
+        <HBox alignment="CENTER_LEFT" spacing="12" style="-fx-background-color: #322938; -fx-padding: 16 28;">
+            <Label text="FarmaTec" style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #CFC89A;"/>
             <Label text="|" style="-fx-font-size: 20px; -fx-text-fill: #6D6273;"/>
-            <Label text="Panel de Módulos del Sistema" style="-fx-font-size: 16px; -fx-text-fill: #FFFFFF;"/>
+            <Label text="Panel Principal" style="-fx-font-size: 16px; -fx-text-fill: #FFFFFF;"/>
 
             <Region HBox.hgrow="ALWAYS"/>
 
             <VBox alignment="CENTER_RIGHT" spacing="2" style="-fx-padding: 0 12 0 0;">
                 <Label fx:id="lblNombreUsuario" text="Usuario" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
-                <Label fx:id="lblRolUsuario" text="Rol: Despachador" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #8EA898;"/>
+                <Label fx:id="lblRolUsuario" text="Rol" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #89A194;"/>
             </VBox>
 
             <Button text="Cerrar Sesión" onAction="#cerrarSesion"
-                    style="-fx-background-color: #A84A1E; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 9 18; -fx-background-radius: 6; -fx-cursor: hand;"/>
+                    style="-fx-background-color: #A14016; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 9 18; -fx-background-radius: 6; -fx-cursor: hand;"/>
         </HBox>
     </top>
 
-    <!-- Panel central de módulos -->
     <center>
         <VBox spacing="20" style="-fx-padding: 28 36;">
-            <Label text="Seleccione el módulo al que desea ingresar:"
-                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #231C26;"/>
+            <Label text="Seleccione el área a la que desea ingresar:"
+                   style="-fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #322938;"/>
 
             <GridPane hgap="24" vgap="24" VBox.vgrow="ALWAYS">
                 <columnConstraints>
@@ -44,86 +41,74 @@
                     <RowConstraints percentHeight="50.0" vgrow="ALWAYS"/>
                 </rowConstraints>
 
-                <!-- CU03: Recepción de Compras y Lotes (LISTO) -->
+                <!-- Punto de Venta -->
                 <VBox spacing="12" GridPane.columnIndex="0" GridPane.rowIndex="0"
-                      style="-fx-background-color: #FFFFFF; -fx-padding: 22; -fx-background-radius: 12; -fx-border-color: #879C8D; -fx-border-width: 2; -fx-border-radius: 12;">
+                      style="-fx-background-color: #FFFFFF; -fx-padding: 22; -fx-background-radius: 12; -fx-border-color: #89A194; -fx-border-width: 2; -fx-border-radius: 12;">
                     <HBox alignment="CENTER_LEFT">
-                        <Label text="✓ MÓDULO LISTO • CU03"
-                               style="-fx-background-color: #879C8D; -fx-text-fill: #1F2D24; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 5 12; -fx-background-radius: 12;"/>
+                        <Label text="CAJA Y DESPACHO"
+                               style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 4 12; -fx-background-radius: 12;"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="lblPermisoCu03" text="Acceso: Administrador"
-                               style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #2E2532;"/>
+                        <Label text="Acceso: General" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5A5260;"/>
                     </HBox>
-
-                    <Label text="Recepción de Compras y Lotes"
-                           style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #1A1A1A;"/>
-                    <Label text="Registro de mercancía nueva o existente, captura obligatoria de lote y caducidad (RF-01) y evaluación de demanda."
-                           wrapText="true" style="-fx-font-size: 13px; -fx-text-fill: #555555;"/>
-
+                    <Label text="Punto de Venta (Rotación FEFO)" style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #322938;"/>
+                    <Label text="Cobro en caja con selección automática del lote más próximo a vencer, aplicación de promociones y bloqueo de caducados."
+                           wrapText="true" style="-fx-font-size: 13px; -fx-text-fill: #5A5260;"/>
                     <Region VBox.vgrow="ALWAYS"/>
-
-                    <Button fx:id="btnAbrirCu03" text="Entrar a Recepción de Compras →"
-                            onAction="#abrirRecepcionCompras" maxWidth="Infinity"
-                            style="-fx-background-color: #879C8D; -fx-text-fill: #1F2D24; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 7; -fx-cursor: hand;"/>
+                    <Button text="Entrar a Punto de Venta →" onAction="#abrirPuntoVenta" maxWidth="Infinity"
+                            style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 7; -fx-cursor: hand;"/>
                 </VBox>
 
-                <!-- CU02: Punto de Venta (PENDIENTE) -->
+                <!-- Recepción de Compras -->
                 <VBox spacing="12" GridPane.columnIndex="1" GridPane.rowIndex="0"
-                      style="-fx-background-color: #FFFFFF; -fx-padding: 22; -fx-background-radius: 12; -fx-border-color: #C9BFA0; -fx-border-width: 2; -fx-border-style: dashed; -fx-border-radius: 12;">
+                      style="-fx-background-color: #FFFFFF; -fx-padding: 22; -fx-background-radius: 12; -fx-border-color: #89A194; -fx-border-width: 2; -fx-border-radius: 12;">
                     <HBox alignment="CENTER_LEFT">
-                        <Label text="⌛ PENDIENTE • CU02"
-                               style="-fx-background-color: #C47B2B; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 5 12; -fx-background-radius: 12;"/>
-                    </HBox>
-
-                    <Label text="Punto de Venta (Rotación FEFO)"
-                           style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #1A1A1A;"/>
-                    <Label text="[Espacio reservado] Aquí se conectará la interfaz de cobro en caja, sugerencia automática de lote próximo a vencer y bloqueo de caducados."
-                           wrapText="true" style="-fx-font-size: 13px; -fx-text-fill: #555555;"/>
-
-                    <Region VBox.vgrow="ALWAYS"/>
-
-                    <Button text="Ver estado del módulo CU02"
-                            onAction="#mostrarModuloEnConstruccion" maxWidth="Infinity"
-                            style="-fx-background-color: #C9C093; -fx-text-fill: #2B2618; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 7; -fx-cursor: hand;"/>
-                </VBox>
-
-                <!-- CU01: Consulta y Gestión de Inventario (LISTO) -->
-                <VBox spacing="12" GridPane.columnIndex="0" GridPane.rowIndex="1"
-                      style="-fx-background-color: #FFFFFF; -fx-padding: 22; -fx-background-radius: 12; -fx-border-color: #879C8D; -fx-border-width: 2; -fx-border-radius: 12;">
-                    <HBox alignment="CENTER_LEFT">
-                        <Label text="✓ MÓDULO LISTO • CU01"
-                               style="-fx-background-color: #879C8D; -fx-text-fill: #1F2D24; -fx-font-weight: bold; -fx-font-size: 12px; -fx-padding: 5 12; -fx-background-radius: 12;"/>
+                        <Label text="ABASTECIMIENTO"
+                               style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 4 12; -fx-background-radius: 12;"/>
                         <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="Acceso: General"
-                               style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #2E2532;"/>
+                        <Label fx:id="lblPermisoCu03" text="Acceso: Administrador" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5A5260;"/>
                     </HBox>
-
-                    <Label text="Consulta y Gestión de Inventario"
-                           style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #1A1A1A;"/>
-                    <Label text="Catálogo general de medicamentos, consulta por nombre o marca y actualización directa de precios o ubicación."
-                           wrapText="true" style="-fx-font-size: 13px; -fx-text-fill: #555555;"/>
-
+                    <Label text="Recepción de Compras y Lotes" style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #322938;"/>
+                    <Label text="Registro de mercancía nueva o existente, captura obligatoria de lote y caducidad y evaluación de demanda."
+                           wrapText="true" style="-fx-font-size: 13px; -fx-text-fill: #5A5260;"/>
                     <Region VBox.vgrow="ALWAYS"/>
-
-                    <Button text="Entrar a Gestión de Inventario →"
-                            onAction="#abrirGestionInventario" maxWidth="Infinity"
-                            style="-fx-background-color: #879C8D; -fx-text-fill: #1F2D24; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 7; -fx-cursor: hand;"/>
+                    <Button fx:id="btnAbrirCu03" text="Entrar a Recepción de Compras →" onAction="#abrirRecepcionCompras" maxWidth="Infinity"
+                            style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 7; -fx-cursor: hand;"/>
                 </VBox>
 
-                <!-- MÓDULO LISTO: CU04 ALERTAS Y PROMOCIONES -->
-                <VBox spacing="10.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #89A194; -fx-border-width: 2.5; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 20;" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <!-- Consulta y Gestión de Inventario -->
+                <VBox spacing="12" GridPane.columnIndex="0" GridPane.rowIndex="1"
+                      style="-fx-background-color: #FFFFFF; -fx-padding: 22; -fx-background-radius: 12; -fx-border-color: #89A194; -fx-border-width: 2; -fx-border-radius: 12;">
                     <HBox alignment="CENTER_LEFT">
-                        <Label style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 4 10; -fx-background-radius: 10; -fx-font-size: 11px;" text="✓ MÓDULO LISTO • CU04" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Label style="-fx-text-fill: #5A5260; -fx-font-size: 11px; -fx-font-weight: bold;" text="Acceso: Administrador" />
+                        <Label text="CATÁLOGO MAESTRO"
+                               style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 4 12; -fx-background-radius: 12;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Acceso: General" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5A5260;"/>
                     </HBox>
-                    <Label style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #322938;" text="Alertas Tempranas y Remates" />
-                    <Label style="-fx-font-size: 13px; -fx-text-fill: #5A5260;" text="Panel semaforizado por caducidad, asignación de descuentos temporales y baja de lotes vencidos por merma." wrapText="true" />
-                    <Region VBox.vgrow="ALWAYS" />
-                    <Button maxWidth="1.7976931348623157E308" onAction="#abrirAlertasPromociones" style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 8; -fx-cursor: hand;" text="Entrar a Alertas y Remates →" />
+                    <Label text="Consulta y Gestión de Inventario" style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #322938;"/>
+                    <Label text="Catálogo general de medicamentos, consulta por nombre o marca y actualización directa de precios o ubicación."
+                           wrapText="true" style="-fx-font-size: 13px; -fx-text-fill: #5A5260;"/>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <Button text="Entrar a Gestión de Inventario →" onAction="#abrirGestionInventario" maxWidth="Infinity"
+                            style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 7; -fx-cursor: hand;"/>
+                </VBox>
+
+                <!-- Alertas Tempranas y Remates -->
+                <VBox spacing="12" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                      style="-fx-background-color: #FFFFFF; -fx-padding: 22; -fx-background-radius: 12; -fx-border-color: #89A194; -fx-border-width: 2; -fx-border-radius: 12;">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="CONTROL DE CADUCIDADES"
+                               style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 11px; -fx-padding: 4 12; -fx-background-radius: 12;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Acceso: Administrador" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #5A5260;"/>
+                    </HBox>
+                    <Label text="Alertas Tempranas y Remates" style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #322938;"/>
+                    <Label text="Panel semaforizado por caducidad, asignación de descuentos temporales y baja de lotes vencidos por merma."
+                           wrapText="true" style="-fx-font-size: 13px; -fx-text-fill: #5A5260;"/>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <Button text="Entrar a Alertas y Remates →" onAction="#abrirAlertasPromociones" maxWidth="Infinity"
+                            style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 13px; -fx-padding: 11; -fx-background-radius: 7; -fx-cursor: hand;"/>
                 </VBox>
             </GridPane>
-
         </VBox>
     </center>
 </BorderPane>

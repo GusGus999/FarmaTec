@@ -12,29 +12,32 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="700.0" prefWidth="1120.0" style="-fx-background-color: #F5F4EE; -fx-font-family: 'Segoe UI', sans-serif;"
+<BorderPane prefHeight="710.0" prefWidth="1140.0" style="-fx-background-color: #F5F4EE; -fx-font-family: 'Segoe UI', sans-serif;"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.farmatec.controller.AlertasPromocionesController">
 
-    <!-- Encabezado Superior -->
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="14.0" style="-fx-background-color: #322938; -fx-padding: 14 24;">
+        <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #322938; -fx-padding: 12 24;">
             <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 22px; -fx-font-weight: bold;" text="FarmaTec" />
-            <Label style="-fx-text-fill: #FFFFFF; -fx-font-size: 15px;" text="|  CU04: Alertas Tempranas y Remates por Caducidad" />
+            <Label style="-fx-text-fill: #6D6273; -fx-font-size: 18px;" text="|" />
+
+            <Button onAction="#irAVentas" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Punto de Venta" />
+            <Button onAction="#irAInventario" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Inventario" />
+            <Button onAction="#irACompras" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Recepción Compras" />
+            <Button style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6;" text="Alertas y Remates" />
+
             <Region HBox.hgrow="ALWAYS" />
-            <Button onAction="#cargarLotesSemaforizados" style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 6; -fx-cursor: hand;" text="↻ Actualizar Semáforo" />
-            <Button onAction="#volverAlMenu" style="-fx-background-color: #CFC89A; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 6; -fx-cursor: hand;" text="← Menú Principal" />
+            <Button onAction="#cargarLotesSemaforizados" style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6; -fx-cursor: hand;" text="↻ Actualizar" />
+            <Button onAction="#volverAlMenu" style="-fx-background-color: #CFC89A; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6; -fx-cursor: hand;" text="Inicio" />
         </HBox>
     </top>
 
-    <!-- Contenido Principal -->
     <center>
         <VBox spacing="16.0">
             <padding>
                 <Insets bottom="20.0" left="24.0" right="24.0" top="18.0" />
             </padding>
 
-            <!-- Tarjetas KPI de Semaforización -->
             <HBox spacing="16.0">
                 <VBox spacing="4.0" style="-fx-background-color: #A14016; -fx-background-radius: 10; -fx-padding: 14 18;" HBox.hgrow="ALWAYS">
                     <Label style="-fx-text-fill: #FFFFFF; -fx-font-size: 11px; -fx-font-weight: bold;" text="SEMÁFORO ROJO (≤ 30 DÍAS / CADUCADOS)" />
@@ -55,12 +58,9 @@
                 </VBox>
             </HBox>
 
-            <!-- Tabla Central + Panel Derecho de Promociones / Merma -->
             <HBox spacing="18.0" VBox.vgrow="ALWAYS">
-
-                <!-- Tabla de Lotes Próximos a Vencer -->
                 <VBox spacing="8.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #E2DFD2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;" HBox.hgrow="ALWAYS">
-                    <Label style="-fx-text-fill: #322938; -fx-font-size: 15px; -fx-font-weight: bold;" text="Lotes con Existencia Ordenados por Caducidad (FEFO)" />
+                    <Label style="-fx-text-fill: #322938; -fx-font-size: 15px; -fx-font-weight: bold;" text="Lotes con Existencia Ordenados por Caducidad" />
                     <TableView fx:id="tblLotes" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="colLote" prefWidth="125.0" text="Lote" />
@@ -74,7 +74,6 @@
                     </TableView>
                 </VBox>
 
-                <!-- Panel Lateral Derecho: Configurar Promoción o Merma -->
                 <VBox prefWidth="310.0" spacing="11.0" style="-fx-background-color: #CFC89A; -fx-background-radius: 12; -fx-padding: 18;">
                     <Label style="-fx-text-fill: #322938; -fx-font-size: 16px; -fx-font-weight: bold;" text="Configurar Promoción / Baja" />
 
