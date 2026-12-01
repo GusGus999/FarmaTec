@@ -1,6 +1,6 @@
 package com.example.farmatec.controller;
 
-import com.example.farmatec.App;
+import com.example.farmatec.app.App;
 import com.example.farmatec.model.Lote;
 import com.example.farmatec.model.Medicamento;
 import com.example.farmatec.model.SesionManager;
@@ -187,10 +187,10 @@ public class RecepcionComprasController {
         txtUbicacion.setEditable(editable);
     }
 
-    @FXML public void irAVentas() { cambiarVista("VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710); }
-    @FXML public void irAInventario() { cambiarVista("VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
-    @FXML public void irAAlertas() { cambiarVista("VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
-    @FXML public void volverAlMenu() { cambiarVista("VistaMenuPrincipal.fxml", "FarmaTec - Panel Principal", 1040, 680); }
+    @FXML public void irAVentas() { cambiarVista("/com/example/farmatec/VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710); }
+    @FXML public void irAInventario() { cambiarVista("/com/example/farmatec/VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
+    @FXML public void irAAlertas() { cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
+    @FXML public void volverAlMenu() { cambiarVista("/com/example/farmatec/VistaMenuPrincipal.fxml", "FarmaTec - Panel Principal", 1040, 680); }
 
     private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
         try {

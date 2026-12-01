@@ -1,6 +1,6 @@
 package com.example.farmatec.controller;
 
-import com.example.farmatec.App;
+import com.example.farmatec.app.App;
 import com.example.farmatec.model.Sesion;
 import com.example.farmatec.model.SesionManager;
 import com.example.farmatec.repository.UsuarioRepository;
@@ -58,7 +58,7 @@ public class LoginController {
         if (sesion != null) {
             SesionManager.setSesionActual(sesion);
             try {
-                FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaPuntoVenta.fxml"));
+                FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/example/farmatec/VistaPuntoVenta.fxml"));
                 Stage stage = (Stage) cmbUsuario.getScene().getWindow();
                 stage.setScene(new Scene(loader.load(), 1140, 710));
                 stage.setTitle("FarmaTec - Punto de Venta");

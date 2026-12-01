@@ -1,0 +1,310 @@
+package com.example.farmatec.view;
+
+import com.example.farmatec.app.App;
+import com.example.farmatec.controller.ControladorVentas;
+import com.example.farmatec.model.Descuento;
+import com.example.farmatec.model.DetalleVenta;
+import com.example.farmatec.model.Lote;
+import com.example.farmatec.model.Venta;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class VistaPuntoVenta {
+    public String inputCodigo;
+
+    @FXML private Label lblCajero;
+    @FXML private Label lblPromocionesActivas;
+    @FXML private HBox boxAlertaCaducado;
+    @FXML private Label lblMensajeCaducado;
+
+    @FXML private TextField txtCodigoONombre;
+    @FXML private Label lblFefoProducto;
+    @FXML private Label lblFefoLoteUbicacion;
+    @FXML private Label lblFefoCaducidadStock;
+
+    @FXML private TableView<DetalleVenta> tblCarrito;
+    @FXML private TableColumn<DetalleVenta, String> colMedicamento;
+    @FXML private TableColumn<DetalleVenta, String> colLote;
+    @FXML private TableColumn<DetalleVenta, String> colCantidad;
+    @FXML private TableColumn<DetalleVenta, String> colPrecioUnit;
+    @FXML private TableColumn<DetalleVenta, String> colSubtotal;
+
+    @FXML private Label lblTotal;
+    @FXML private TextField txtEfectivo;
+    @FXML private Label lblCambio;
+
+    private final ControladorVentas controladorVentas = new ControladorVentas();
+    private final ObservableList<DetalleVenta> carrito = FXCollections.observableArrayList();
+    private List<Descuento> promocionesActivas = new ArrayList<>();
+    private Lote loteRechazadoActual;
+
+    @FXML
+    public void initialize() {
+        String nombreCajero = controladorVentas.obtenerNombreCajeroActual();
+        if (nombreCajero != null) {
+            lblCajero.setText(nombreCajero);
+        }
+
+        colMedicamento.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreMedicamento()));
+        colLote.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNumeroLote()));
+        colCantidad.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getCantidad())));
+        colPrecioUnit.setCellValueFactory(c -> new SimpleStringProperty(String.format("$%.2f", c.getValue().getPrecioUnitario())));
+        colSubtotal.setCellValueFactory(c -> new SimpleStringProperty(String.format("$%.2f", c.getValue().getSubtotal())));
+
+        tblCarrito.setItems(carrito);
+        txtEfectivo.textProperty().addListener((obs, ant, act) -> calcularCambio());
+
+        promocionesActivas = controladorVentas.obtenerPromocionesActivas();
+        mostrarRecordatorioPromociones(promocionesActivas);
+    }
+
+    public void buscarUbicacionPorNombre(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Búsqueda", "Escriba el nombre o código del medicamento.");
+            return;
+        }
+
+        Lote lote = controladorVentas.procesarLecturaVenta(nombre);
+        if (lote == null) {
+            lote = controladorVentas.consultarUbicacionYSugerirFEFO(nombre);
+        }
+
+        if (lote == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "No encontrado", "No hay lotes vigentes para: " + nombre);
+        } else if (!controladorVentas.esLoteAptoParaVenta(lote)) {
+            this.loteRechazadoActual = lote;
+            mostrarAlertaRestrictiva();
+        } else {
+            cerrarAlertaCaducado();
+            mostrarLoteSugerido(lote);
+        }
+    }
+
+
+
+    @FXML
+    public void capturarCodigoBarras() {
+        this.inputCodigo = txtCodigoONombre.getText() == null ? "" : txtCodigoONombre.getText().trim();
+        if (inputCodigo.isEmpty()) return;
+
+        Lote lote = controladorVentas.procesarLecturaVenta(inputCodigo);
+        if (lote == null) {
+            lote = controladorVentas.consultarUbicacionYSugerirFEFO(inputCodigo);
+        }
+
+        if (lote == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Sin existencias",
+                    "No se encontró el medicamento o no tiene stock disponible.");
+            return;
+        }
+
+        if (!controladorVentas.esLoteAptoParaVenta(lote)) {
+            this.loteRechazadoActual = lote;
+            mostrarAlertaRestrictiva();
+            txtCodigoONombre.clear();
+            return;
+        }
+
+        cerrarAlertaCaducado();
+        mostrarLoteSugerido(lote);
+        agregarLoteAlCarrito(lote);
+        txtCodigoONombre.clear();
+    }
+
+    public void mostrarLoteSugerido(Lote lote) {
+        if (lote == null) return;
+        lblFefoProducto.setText("Producto: " + lote.getNombreMedicamento());
+        lblFefoLoteUbicacion.setText("Tomar Lote: " + lote.getNumeroLote() + "   |   Ubicación: " + lote.getUbicacionMedicamento());
+        lblFefoCaducidadStock.setText("Caducidad: " + lote.getFechaCaducidad() + " (" + lote.getDiasRestantes() + " días)   |   Stock lote: " + lote.getCantidad() + " pz");
+    }
+
+    public void mostrarAlertaRestrictiva() {
+        if (loteRechazadoActual != null) {
+            lblMensajeCaducado.setText("⛔ VENTA BLOQUEADA: El lote " + loteRechazadoActual.getNumeroLote()
+                    + " (" + loteRechazadoActual.getNombreMedicamento() + ") venció el " + loteRechazadoActual.getFechaCaducidad()
+                    + ". Retírelo del anaquel para baja por merma.");
+        } else {
+            lblMensajeCaducado.setText("⛔ VENTA BLOQUEADA: El lote seleccionado está caducado. Retírelo del anaquel para baja por merma.");
+        }
+        boxAlertaCaducado.setVisible(true);
+        boxAlertaCaducado.setManaged(true);
+    }
+
+    public void mostrarRecordatorioPromociones(List<Descuento> activos) {
+        if (activos == null || activos.isEmpty()) {
+            lblPromocionesActivas.setText("Sin descuentos activos hoy.");
+        } else {
+            String resumen = String.join("   |   ",
+                    activos.stream().map(Descuento::getDescripcionLote).toList());
+            lblPromocionesActivas.setText(resumen);
+        }
+    }
+
+    private void agregarLoteAlCarrito(Lote lote) {
+        for (DetalleVenta item : carrito) {
+            if (item.getIdLote() == lote.getIdLote()) {
+                if (item.getCantidad() + 1 > lote.getCantidad()) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Stock máximo",
+                            "El lote " + lote.getNumeroLote() + " solo tiene " + lote.getCantidad() + " unidades disponibles.");
+                    return;
+                }
+                item.setCantidad(item.getCantidad() + 1);
+                tblCarrito.refresh();
+                actualizarTotales();
+                return;
+            }
+        }
+
+        double precioFinal = lote.getPrecioVentaBase();
+        String etiquetaNombre = lote.getNombreMedicamento();
+
+        Optional<Descuento> promo = controladorVentas.obtenerDescuentoLote(lote.getIdLote(), promocionesActivas);
+        if (promo.isPresent()) {
+            precioFinal = promo.get().aplicarDescuento(precioFinal);
+            etiquetaNombre += " (-" + (int) promo.get().getPorcentaje() + "%)";
+        }
+
+        DetalleVenta nuevo = new DetalleVenta(0, 0, lote.getIdLote(), 1, precioFinal);
+        nuevo.setNombreMedicamento(etiquetaNombre);
+        nuevo.setNumeroLote(lote.getNumeroLote());
+        carrito.add(nuevo);
+        actualizarTotales();
+    }
+
+    // onAction del FXML
+    @FXML
+    public void buscarUbicacionPorNombre() {
+        this.inputCodigo = txtCodigoONombre.getText() == null ? "" : txtCodigoONombre.getText().trim();
+        buscarUbicacionPorNombre(this.inputCodigo);
+    }
+
+    @FXML
+    public void quitarItemSeleccionado() {
+        DetalleVenta sel = tblCarrito.getSelectionModel().getSelectedItem();
+        if (sel != null) {
+            carrito.remove(sel);
+            actualizarTotales();
+        }
+    }
+
+    @FXML
+    public void confirmarCobroVenta() {
+        if (carrito.isEmpty()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Carrito vacío", "Agregue al menos un medicamento antes de cobrar.");
+            return;
+        }
+
+        double total = calcularTotalCarrito();
+        if (!txtEfectivo.getText().isBlank()) {
+            try {
+                double recibido = Double.parseDouble(txtEfectivo.getText().trim());
+                if (recibido < total) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Efectivo insuficiente", "El monto recibido es menor al total a pagar.");
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Monto inválido", "Ingrese un valor numérico válido en efectivo recibido.");
+                return;
+            }
+        }
+
+        Venta venta = new Venta();
+        venta.setIdSesion(controladorVentas.obtenerIdSesionActual());
+
+        boolean ok = controladorVentas.confirmarCobro(venta, new ArrayList<>(carrito));
+        if (ok) {
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Venta Registrada",
+                    String.format("Cobro completado por $%.2f.\nInventario actualizado correctamente.", total));
+            cancelarVenta();
+            promocionesActivas = controladorVentas.obtenerPromocionesActivas();
+            mostrarRecordatorioPromociones(promocionesActivas);
+        } else {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error en Venta", "No se pudo completar la operación.");
+        }
+    }
+
+    @FXML
+    public void cancelarVenta() {
+        carrito.clear();
+        txtEfectivo.clear();
+        loteRechazadoActual = null;
+        lblFefoProducto.setText("Producto: Esperando lectura...");
+        lblFefoLoteUbicacion.setText("Tomar Lote: —  |  Ubicación: —");
+        lblFefoCaducidadStock.setText("Caducidad: —  |  Disponibles en lote: —");
+        cerrarAlertaCaducado();
+        actualizarTotales();
+        txtCodigoONombre.requestFocus();
+    }
+
+    @FXML
+    public void cerrarAlertaCaducado() {
+        loteRechazadoActual = null;
+        boxAlertaCaducado.setVisible(false);
+        boxAlertaCaducado.setManaged(false);
+    }
+
+    private double calcularTotalCarrito() {
+        return carrito.stream().mapToDouble(DetalleVenta::getSubtotal).sum();
+    }
+
+    private void actualizarTotales() {
+        lblTotal.setText(String.format("$%.2f", calcularTotalCarrito()));
+        calcularCambio();
+    }
+
+    private void calcularCambio() {
+        double total = calcularTotalCarrito();
+        try {
+            double efectivo = Double.parseDouble(txtEfectivo.getText().trim());
+            lblCambio.setText(String.format("$%.2f", Math.max(0.0, efectivo - total)));
+        } catch (Exception e) {
+            lblCambio.setText("$0.00");
+        }
+    }
+
+    @FXML public void irAInventario() { cambiarVista("/com/example/farmatec/VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
+    @FXML public void irACompras() { cambiarVista("/com/example/farmatec/VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710); }
+    @FXML public void irAAlertas() { cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
+    @FXML public void volverAlMenu() { cambiarVista("/com/example/farmatec/VistaMenuPrincipal.fxml", "FarmaTec - Panel Principal", 1040, 680); }
+
+    @FXML
+    public void cerrarSesion() {
+        controladorVentas.cerrarSesion();
+        cambiarVista("/com/example/farmatec/VistaLogin.fxml", "FarmaTec - Iniciar Sesión", 860, 500);
+    }
+
+    private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource(fxml));
+            Stage stage = (Stage) tblCarrito.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), ancho, alto));
+            stage.setTitle(titulo);
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
+    }
+}

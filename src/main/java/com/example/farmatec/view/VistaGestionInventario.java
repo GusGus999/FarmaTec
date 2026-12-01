@@ -1,9 +1,11 @@
-package com.example.farmatec.controller;
+package com.example.farmatec.view;
 
-import com.example.farmatec.App;
+import com.example.farmatec.app.App;
+import com.example.farmatec.controller.ControladorInventario;
 import com.example.farmatec.model.Medicamento;
 import com.example.farmatec.model.Sesion;
 import com.example.farmatec.model.SesionManager;
+
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -233,17 +235,17 @@ public class VistaGestionInventario {
 
     @FXML
     public void irAVentas() {
-        cambiarVista("VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710);
+        cambiarVista("/com/example/farmatec/VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710);
     }
 
     @FXML
     public void irACompras() {
-        cambiarVista("VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710);
+        cambiarVista("/com/example/farmatec/VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710);
     }
 
     @FXML
     public void irAAlertas() {
-        cambiarVista("VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710);
+        cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710);
     }
 
     private void cambiarVista(String fxml, String titulo, int ancho, int alto) {

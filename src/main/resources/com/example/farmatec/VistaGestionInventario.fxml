@@ -6,7 +6,7 @@
 
 <BorderPane prefHeight="710.0" prefWidth="1180.0" style="-fx-background-color: #F5F4EE; -fx-font-family: 'Segoe UI', sans-serif;"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.example.farmatec.controller.VistaGestionInventario">
+            fx:controller="com.example.farmatec.view.VistaGestionInventario">
 
     <!-- Barra Superior Unificada -->
     <top>

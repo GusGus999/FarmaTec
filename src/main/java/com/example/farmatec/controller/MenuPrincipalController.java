@@ -1,6 +1,6 @@
 package com.example.farmatec.controller;
 
-import com.example.farmatec.App;
+import com.example.farmatec.app.App;
 import com.example.farmatec.model.Sesion;
 import com.example.farmatec.model.SesionManager;
 import com.example.farmatec.repository.UsuarioRepository;
@@ -31,10 +31,10 @@ public class MenuPrincipalController {
     @FXML
     public void abrirRecepcionCompras() {
         try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaRecepcionCompras.fxml"));
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/example/farmatec/VistaRecepcionCompras.fxml"));
             Stage stage = (Stage) btnAbrirCu03.getScene().getWindow();
             stage.setScene(new Scene(loader.load(), 1080, 700));
-            stage.setTitle("FarmaTec - CU03 Recepción de Compras");
+            stage.setTitle("FarmaTec - Recepción de Compras");
             stage.centerOnScreen();
         } catch (Exception e) {
             e.printStackTrace();
@@ -58,7 +58,7 @@ public class MenuPrincipalController {
             SesionManager.limpiar();
         }
         try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaLogin.fxml"));
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/example/farmatec/VistaLogin.fxml"));
             Stage stage = (Stage) btnAbrirCu03.getScene().getWindow();
             stage.setScene(new Scene(loader.load(), 860, 500));
             stage.setTitle("FarmaTec - Iniciar Sesión");
@@ -70,10 +70,10 @@ public class MenuPrincipalController {
     @FXML
     public void abrirGestionInventario() {
         try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaGestionInventario.fxml"));
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/example/farmatec/VistaGestionInventario.fxml"));
             Stage stage = (Stage) btnAbrirCu03.getScene().getWindow();
             stage.setScene(new Scene(loader.load(), 1080, 700));
-            stage.setTitle("FarmaTec - CU01 Gestión de Inventario");
+            stage.setTitle("FarmaTec - Gestión de Inventario");
             stage.centerOnScreen();
         } catch (Exception e) {
             e.printStackTrace();
@@ -83,10 +83,10 @@ public class MenuPrincipalController {
     @FXML
     public void abrirAlertasPromociones() {
         try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaAlertasPromociones.fxml"));
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/example/farmatec/VistaAlertasPromociones.fxml"));
             Stage stage = (Stage) btnAbrirCu03.getScene().getWindow();
             stage.setScene(new Scene(loader.load(), 1120, 700));
-            stage.setTitle("FarmaTec - CU04 Alertas Tempranas y Remates");
+            stage.setTitle("FarmaTec - Alertas Tempranas y Remates");
             stage.centerOnScreen();
         } catch (Exception e) {
             e.printStackTrace();
@@ -96,10 +96,10 @@ public class MenuPrincipalController {
     @FXML
     public void abrirPuntoVenta() {
         try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaPuntoVenta.fxml"));
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/example/farmatec/VistaPuntoVenta.fxml"));
             Stage stage = (Stage) btnAbrirCu03.getScene().getWindow();
             stage.setScene(new Scene(loader.load(), 1120, 700));
-            stage.setTitle("FarmaTec - CU02 Punto de Venta FEFO");
+            stage.setTitle("FarmaTec - Punto de Venta FEFO");
             stage.centerOnScreen();
         } catch (Exception e) {
             e.printStackTrace();
