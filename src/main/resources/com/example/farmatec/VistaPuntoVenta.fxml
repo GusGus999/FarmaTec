@@ -116,7 +116,7 @@
 
                     <Region VBox.vgrow="ALWAYS" />
 
-                    <Button maxWidth="1.7976931348623157E308" onAction="#confirmarCobroVenta" style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 12; -fx-background-radius: 8; -fx-cursor: hand;" text="✓ Confirmar Cobro" />
+                    <Button maxWidth="1.7976931348623157E308" onAction="#confirmarCobroVenta" style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 14px; -fx-padding: 12; -fx-background-radius: 8; -fx-cursor: hand;" text="Confirmar Cobro" />
                     <Button maxWidth="1.7976931348623157E308" onAction="#cancelarVenta" style="-fx-background-color: #A14016; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 10; -fx-background-radius: 8; -fx-cursor: hand;" text="Cancelar Venta" />
                 </VBox>
             </HBox>
