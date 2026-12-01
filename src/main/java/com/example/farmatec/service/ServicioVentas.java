@@ -12,7 +12,17 @@ public class ServicioVentas {
     private final MedicamentoRepository medRepo = new MedicamentoRepository();
     private final VentaRepository ventaRepo = new VentaRepository();
     private final AlgoritmoFEFO algoritmoFEFO = new AlgoritmoFEFO();
-    private final ValidadorCaducidad validador = new ValidadorCaducidad();
+
+    public Lote consultarUbicacionYSugerirFEFO(String nombre) {
+        List<Medicamento> encontrados = medRepo.buscarPorNombreOMarca(nombre);
+
+        if (encontrados.isEmpty()) {
+            return null;
+        }
+
+        Medicamento medicamento = encontrados.get(0);
+        return obtenerLoteMasProximo(medicamento.getIdMedicamento());
+    }
 
     public Lote obtenerLoteMasProximo(int idMedicamento) {
         List<Lote> disponibles = loteRepo.obtenerDisponiblesPorMedicamento(idMedicamento);

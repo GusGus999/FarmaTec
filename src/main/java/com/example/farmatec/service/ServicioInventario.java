@@ -67,7 +67,15 @@ public class ServicioInventario {
     }
 
     public boolean actualizarProducto(Medicamento med) {
-        if (med == null || med.getIdMedicamento() <= 0 || med.getPrecioVenta() <= 0) {
+        if (med == null || med.getIdMedicamento() <= 0) {
+            return false;
+        }
+        if (med.getNombre() == null || med.getNombre().isBlank()
+                || med.getMarca() == null || med.getMarca().isBlank()
+                || med.getUbicacion() == null || med.getUbicacion().isBlank()) {
+            return false;
+        }
+        if (med.getPrecioCompra() <= 0 || med.getPrecioVenta() <= 0) {
             return false;
         }
         return medRepo.actualizar(med);

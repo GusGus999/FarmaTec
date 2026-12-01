@@ -1,20 +1,24 @@
 package com.example.farmatec.controller;
 
+import com.example.farmatec.App;
 import com.example.farmatec.model.Lote;
 import com.example.farmatec.model.Medicamento;
+import com.example.farmatec.model.SesionManager;
 import com.example.farmatec.repository.MedicamentoRepository;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 
 public class RecepcionComprasController {
 
     @FXML private TextField txtCodigoBarras;
     @FXML private Label lblEstadoProducto;
 
-    // Campos del Medicamento
     @FXML private TextField txtMarca;
     @FXML private TextField txtNombre;
     @FXML private TextField txtConcentracion;
@@ -23,13 +27,11 @@ public class RecepcionComprasController {
     @FXML private TextField txtPrecioVenta;
     @FXML private TextField txtUbicacion;
 
-    // Campos del Lote (RF-01)
     @FXML private TextField txtNumeroLote;
     @FXML private DatePicker dpFechaCaducidad;
     @FXML private TextField txtCantidad;
     @FXML private Label lblSugerenciaDemanda;
 
-    // Tabla de ingresos de la sesión
     @FXML private TableView<Lote> tblIngresos;
     @FXML private TableColumn<Lote, String> colCodigo;
     @FXML private TableColumn<Lote, String> colMedicamento;
@@ -47,15 +49,10 @@ public class RecepcionComprasController {
 
     @FXML
     public void initialize() {
-        if (com.example.farmatec.model.SesionManager.getSesionActual() != null) {
-            controladorInventario.setIdSesionActiva(
-                    com.example.farmatec.model.SesionManager.getSesionActual().getIdSesion()
-            );
-        }if (com.example.farmatec.model.SesionManager.getSesionActual() != null) {
-            controladorInventario.setIdSesionActiva(
-                    com.example.farmatec.model.SesionManager.getSesionActual().getIdSesion()
-            );
+        if (SesionManager.getSesionActual() != null) {
+            controladorInventario.setIdSesionActiva(SesionManager.getSesionActual().getIdSesion());
         }
+
         colCodigo.setCellValueFactory(c -> new SimpleStringProperty(ultimoCodigoBuscado));
         colMedicamento.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreMedicamento()));
         colLote.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNumeroLote()));
@@ -76,7 +73,6 @@ public class RecepcionComprasController {
 
         medicamentoActual = medicamentoRepo.obtenerPorCodigo(codigo);
         if (medicamentoActual != null) {
-            // El producto ya existe en catálogo: cargar datos y bloquear ficha maestra
             lblEstadoProducto.setText("✓ Producto en Catálogo (Solo sumar lote)");
             lblEstadoProducto.setStyle("-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 8;");
 
@@ -92,14 +88,13 @@ public class RecepcionComprasController {
             lblSugerenciaDemanda.setText("Demanda: " + controladorInventario.verificarDemandaCompra(medicamentoActual.getIdMedicamento()));
             txtNumeroLote.requestFocus();
         } else {
-            // Producto nuevo: habilitar formulario de alta
             mostrarFormularioProductoNuevo();
         }
     }
 
     public void mostrarFormularioProductoNuevo() {
         medicamentoActual = null;
-        lblEstadoProducto.setText("⚠ Producto Nuevo: Complete ficha maestra");
+        lblEstadoProducto.setText("⚠ Producto Nuevo: Complete datos del medicamento");
         lblEstadoProducto.setStyle("-fx-background-color: #CC883A; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 8;");
 
         txtMarca.clear();
@@ -149,11 +144,11 @@ public class RecepcionComprasController {
                 historialSesion.add(0, lote);
 
                 mostrarAlerta(Alert.AlertType.INFORMATION, "Ingreso Registrado",
-                        "Lote " + lote.getNumeroLote() + " registrado correctamente en MySQL (Log: ENTRADA_COMPRA).");
+                        "Lote " + lote.getNumeroLote() + " registrado correctamente en el inventario.");
                 cancelarCaptura();
             } else {
-                mostrarAlerta(Alert.AlertType.ERROR, "Validación Rechazada (RF-01)",
-                        "No se pudo guardar: verifique que todos los campos estén completos y que la fecha de caducidad sea futura.");
+                mostrarAlerta(Alert.AlertType.ERROR, "Datos Incompletos",
+                        "No se pudo guardar: verifique que todos los campos obligatorios estén llenos y que la fecha de caducidad sea futura.");
             }
         } catch (NumberFormatException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Formato Inválido",
@@ -192,26 +187,28 @@ public class RecepcionComprasController {
         txtUbicacion.setEditable(editable);
     }
 
+    @FXML public void irAVentas() { cambiarVista("VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710); }
+    @FXML public void irAInventario() { cambiarVista("VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
+    @FXML public void irAAlertas() { cambiarVista("VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
+    @FXML public void volverAlMenu() { cambiarVista("VistaMenuPrincipal.fxml", "FarmaTec - Panel Principal", 1040, 680); }
+
+    private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource(fxml));
+            Stage stage = (Stage) txtCodigoBarras.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), ancho, alto));
+            stage.setTitle(titulo);
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alert = new Alert(tipo);
         alert.setTitle(titulo);
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
-    }
-
-    @FXML
-    public void volverAlMenu() {
-        try {
-            javafx.fxml.FXMLLoader loader = new javafx.fxml.FXMLLoader(
-                    com.example.farmatec.App.class.getResource("VistaMenuPrincipal.fxml")
-            );
-            javafx.stage.Stage stage = (javafx.stage.Stage) txtCodigoBarras.getScene().getWindow();
-            stage.setScene(new javafx.scene.Scene(loader.load(), 1040, 660));
-            stage.setTitle("FarmaTec - Menú Principal");
-            stage.centerOnScreen();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 }

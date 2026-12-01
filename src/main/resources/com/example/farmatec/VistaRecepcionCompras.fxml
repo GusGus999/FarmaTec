@@ -15,21 +15,24 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="700.0" prefWidth="1080.0" style="-fx-background-color: #F5F4EE; -fx-font-family: 'Segoe UI', sans-serif;"
+<BorderPane prefHeight="710.0" prefWidth="1140.0" style="-fx-background-color: #F5F4EE; -fx-font-family: 'Segoe UI', sans-serif;"
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.farmatec.controller.RecepcionComprasController">
 
-
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="14.0" style="-fx-background-color: #322938; -fx-padding: 14 24;">
+        <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #322938; -fx-padding: 12 24;">
             <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 22px; -fx-font-weight: bold;" text="FarmaTec" />
-            <Label style="-fx-text-fill: #FFFFFF; -fx-font-size: 15px;" text="|  CU03: Recepción de Mercancía y Registro de Lotes" />
+            <Label style="-fx-text-fill: #6D6273; -fx-font-size: 18px;" text="|" />
+
+            <Button onAction="#irAVentas" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Punto de Venta" />
+            <Button onAction="#irAInventario" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Inventario" />
+            <Button style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6;" text="Recepción Compras" />
+            <Button onAction="#irAAlertas" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Alertas y Remates" />
+
             <Region HBox.hgrow="ALWAYS" />
-            <Label style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 5 14; -fx-background-radius: 14;" text="Rol: Administrador" />
-            <Button onAction="#volverAlMenu" style="-fx-background-color: #CFC89A; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 6; -fx-cursor: hand;" text="← Menú Principal" /><Button onAction="#volverAlMenu" style="-fx-background-color: #CFC89A; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 6; -fx-cursor: hand;" text="← Menú Principal" />
+            <Button onAction="#volverAlMenu" style="-fx-background-color: #CFC89A; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6; -fx-cursor: hand;" text="Inicio" />
         </HBox>
     </top>
-
 
     <center>
         <VBox spacing="16.0">
@@ -45,12 +48,9 @@
                 <Label fx:id="lblEstadoProducto" style="-fx-background-color: #CC883A; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 8;" text="Esperando lectura de código..." />
             </HBox>
 
-
             <HBox spacing="18.0">
-
-
                 <VBox spacing="10.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #CFC89A; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;" HBox.hgrow="ALWAYS">
-                    <Label style="-fx-text-fill: #322938; -fx-font-size: 15px; -fx-font-weight: bold;" text="1. Datos del Medicamento (Catálogo)" />
+                    <Label style="-fx-text-fill: #322938; -fx-font-size: 15px; -fx-font-weight: bold;" text="1. Datos del Medicamento" />
                     <GridPane hgap="10.0" vgap="9.0">
                         <columnConstraints>
                             <ColumnConstraints prefWidth="130.0" />
@@ -83,9 +83,8 @@
                     </GridPane>
                 </VBox>
 
-
                 <VBox spacing="12.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #89A194; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;" HBox.hgrow="ALWAYS">
-                    <Label style="-fx-text-fill: #322938; -fx-font-size: 15px; -fx-font-weight: bold;" text="2. Datos Obligatorios del Lote (RF-01)" />
+                    <Label style="-fx-text-fill: #322938; -fx-font-size: 15px; -fx-font-weight: bold;" text="2. Datos del Lote Recibido" />
                     <GridPane hgap="10.0" vgap="12.0">
                         <columnConstraints>
                             <ColumnConstraints prefWidth="145.0" />
@@ -116,9 +115,8 @@
                 </VBox>
             </HBox>
 
-
             <VBox spacing="6.0" VBox.vgrow="ALWAYS">
-                <Label style="-fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 14px;" text="Ingresos Registrados en esta Sesión (Log: ENTRADA_COMPRA):" />
+                <Label style="-fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 14px;" text="Ingresos Registrados en esta Sesión:" />
                 <TableView fx:id="tblIngresos" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colCodigo" prefWidth="140.0" text="Código" />
@@ -130,7 +128,6 @@
                     </columns>
                 </TableView>
             </VBox>
-
         </VBox>
     </center>
 </BorderPane>
