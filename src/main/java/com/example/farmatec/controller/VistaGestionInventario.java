@@ -1,9 +1,11 @@
 package com.example.farmatec.controller;
 
 import com.example.farmatec.App;
+import com.example.farmatec.model.Lote;
 import com.example.farmatec.model.Medicamento;
 import com.example.farmatec.model.Sesion;
 import com.example.farmatec.model.SesionManager;
+import com.example.farmatec.repository.UsuarioRepository;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -19,10 +21,24 @@ import java.util.List;
 public class VistaGestionInventario {
 
     @FXML private Label lblNombreUsuario;
+
+    // Pestaña 1: Monitor de Caducidades (FEFO)
+    @FXML private Label lblConteoRojo;
+    @FXML private Label lblConteoAmarillo;
+    @FXML private Label lblConteoVerde;
+    @FXML private TableView<Lote> tblLotesCaducidad;
+    @FXML private TableColumn<Lote, String> colLoteCad;
+    @FXML private TableColumn<Lote, String> colMedCad;
+    @FXML private TableColumn<Lote, String> colUbicacionCad;
+    @FXML private TableColumn<Lote, String> colFechaCad;
+    @FXML private TableColumn<Lote, String> colDiasCad;
+    @FXML private TableColumn<Lote, String> colEstadoCad;
+    @FXML private TableColumn<Lote, String> colStockCad;
+
+    // Pestaña 2: Catálogo General
     @FXML private TextField txtBuscador;
     @FXML private Label lblContador;
     @FXML private TableView<Medicamento> tablaMedicamentos;
-
     @FXML private TableColumn<Medicamento, String> colCodigo;
     @FXML private TableColumn<Medicamento, String> colNombre;
     @FXML private TableColumn<Medicamento, String> colMarca;
@@ -31,22 +47,8 @@ public class VistaGestionInventario {
     @FXML private TableColumn<Medicamento, Double> colPrecioVenta;
     @FXML private TableColumn<Medicamento, String> colStock;
 
-    @FXML private TextField txtCodigoBarras;
-    @FXML private TextField txtNombre;
-    @FXML private TextField txtMarca;
-    @FXML private TextField txtConcentracion;
-    @FXML private TextField txtUbicacion;
-    @FXML private TextField txtPresentacion;
-    @FXML private TextField txtPrecioCompra;
-    @FXML private TextField txtPrecioVenta;
-
-    @FXML private Button btnGuardar;
-    @FXML private Button btnCancelar;
-    @FXML private Label lblMensaje;
-
     private final ControladorInventario controlador = new ControladorInventario();
     private final ObservableList<Medicamento> datosTabla = FXCollections.observableArrayList();
-    private Medicamento medicamentoSeleccionado;
 
     @FXML
     public void initialize() {
@@ -55,33 +57,76 @@ public class VistaGestionInventario {
             lblNombreUsuario.setText(sesionActiva.getUsuario().getNombre());
         }
 
+        // Configurar tabla de catálogo
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigoBarras"));
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
         colMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
         colPresentacion.setCellValueFactory(new PropertyValueFactory<>("presentacion"));
         colUbicacion.setCellValueFactory(new PropertyValueFactory<>("ubicacion"));
         colPrecioVenta.setCellValueFactory(new PropertyValueFactory<>("precioVenta"));
-        colStock.setCellValueFactory(cellData -> new SimpleStringProperty("10 pz"));
-
+        colStock.setCellValueFactory(cellData -> new SimpleStringProperty("Vigente"));
         tablaMedicamentos.setItems(datosTabla);
-        habilitarFormulario(false);
 
-        tablaMedicamentos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, actual) -> {
-            if (actual != null) {
-                mostrarDetallesProducto(actual);
-            }
+        // Configurar tabla de caducidades FEFO
+        configurarTablaCaducidades();
+
+        // Cargar datos iniciales
+        cargarLotesCaducidad();
+        cargarCatalogoGeneral();
+    }
+
+    private void configurarTablaCaducidades() {
+        colLoteCad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNumeroLote()));
+        colMedCad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreMedicamento()));
+        colUbicacionCad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getUbicacionMedicamento()));
+        colFechaCad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFechaCaducidad().toString()));
+        colDiasCad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDiasRestantes() + " días"));
+        colStockCad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCantidad() + " pz"));
+
+        colEstadoCad.setCellValueFactory(c -> {
+            long dias = c.getValue().getDiasRestantes();
+            if (dias <= 0) return new SimpleStringProperty("CADUCADO");
+            if (dias <= 30) return new SimpleStringProperty("CRÍTICO");
+            if (dias <= 60) return new SimpleStringProperty("PRÓXIMO");
+            return new SimpleStringProperty("VIGENTE");
         });
 
-        cargarCatalogoGeneral();
+        colEstadoCad.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle("");
+                } else {
+                    setText(item);
+                    switch (item) {
+                        case "CADUCADO", "CRÍTICO" -> setStyle("-fx-background-color: #A14016; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-alignment: CENTER;");
+                        case "PRÓXIMO" -> setStyle("-fx-background-color: #CC883A; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-alignment: CENTER;");
+                        default -> setStyle("-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-alignment: CENTER;");
+                    }
+                }
+            }
+        });
+    }
+
+    @FXML
+    public void cargarLotesCaducidad() {
+        List<Lote> lotes = controlador.obtenerLotesSemaforizados();
+        tblLotesCaducidad.setItems(FXCollections.observableArrayList(lotes));
+
+        long rojos = lotes.stream().filter(l -> l.getDiasRestantes() <= 30).count();
+        long amarillos = lotes.stream().filter(l -> l.getDiasRestantes() > 30 && l.getDiasRestantes() <= 60).count();
+        long verdes = lotes.stream().filter(l -> l.getDiasRestantes() > 60).count();
+
+        lblConteoRojo.setText(rojos + " Lotes");
+        lblConteoAmarillo.setText(amarillos + " Lotes");
+        lblConteoVerde.setText(verdes + " Lotes");
     }
 
     @FXML
     private void cargarCatalogoGeneral() {
         txtBuscador.clear();
-        lblMensaje.setText("");
-        limpiarFormulario();
-        habilitarFormulario(false);
-
         List<Medicamento> todos = controlador.consultarProductos("");
         datosTabla.clear();
 
@@ -99,7 +144,6 @@ public class VistaGestionInventario {
     }
 
     public void buscarPorNombreOMarca(String criterio) {
-        lblMensaje.setText("");
         if (criterio == null || criterio.trim().isEmpty()) {
             mostrarAlerta(Alert.AlertType.WARNING, "Búsqueda vacía", "Por favor, escribe un nombre o marca para iniciar la búsqueda.");
             return;
@@ -109,8 +153,6 @@ public class VistaGestionInventario {
         datosTabla.clear();
 
         if (resultados == null || resultados.isEmpty()) {
-            limpiarFormulario();
-            habilitarFormulario(false);
             lblContador.setText("0 Productos");
             mostrarAlerta(Alert.AlertType.INFORMATION, "Sin resultados", "No se encontraron coincidencias para: " + criterio);
         } else {
@@ -119,108 +161,35 @@ public class VistaGestionInventario {
         }
     }
 
-    public void mostrarDetallesProducto(Medicamento med) {
-        if (med == null) return;
-        this.medicamentoSeleccionado = med;
-
-        txtCodigoBarras.setText(med.getCodigoBarras());
-        txtNombre.setText(med.getNombre());
-        txtMarca.setText(med.getMarca());
-        txtConcentracion.setText(med.getConcentracion());
-        txtUbicacion.setText(med.getUbicacion());
-        txtPresentacion.setText(med.getPresentacion());
-        txtPrecioCompra.setText(String.valueOf(med.getPrecioCompra()));
-        txtPrecioVenta.setText(String.valueOf(med.getPrecioVenta()));
-
-        habilitarFormulario(true);
-    }
-
     @FXML
-    private void onGuardarClick() {
-        if (medicamentoSeleccionado != null) {
-            editarCamposProducto(medicamentoSeleccionado);
-        }
-    }
-
-    public void editarCamposProducto(Medicamento med) {
+    public void irAVentas() {
         try {
-            double precioCompra = Double.parseDouble(txtPrecioCompra.getText().trim());
-            double precioVenta = Double.parseDouble(txtPrecioVenta.getText().trim());
-
-            Medicamento medEditado = new Medicamento();
-            medEditado.setIdMedicamento(med.getIdMedicamento());
-            medEditado.setCodigoBarras(med.getCodigoBarras());
-            medEditado.setNombre(txtNombre.getText().trim());
-            medEditado.setMarca(txtMarca.getText().trim());
-            medEditado.setConcentracion(txtConcentracion.getText().trim());
-            medEditado.setPresentacion(txtPresentacion.getText().trim());
-            medEditado.setPrecioCompra(precioCompra);
-            medEditado.setPrecioVenta(precioVenta);
-            medEditado.setUbicacion(txtUbicacion.getText().trim());
-
-            boolean actualizado = controlador.actualizarProducto(medEditado);
-
-            if (actualizado) {
-                mostrarAlerta(Alert.AlertType.INFORMATION, "Actualización Exitosa",
-                        "Los cambios en " + med.getNombre() + " se han guardado con éxito.");
-                if (txtBuscador.getText() == null || txtBuscador.getText().trim().isEmpty()) {
-                    cargarCatalogoGeneral();
-                } else {
-                    buscarPorNombreOMarca(txtBuscador.getText());
-                }
-            } else {
-                mostrarAlerta(Alert.AlertType.ERROR, "Error al actualizar",
-                        "No se permiten campos vacíos en Nombre, Marca o Ubicación, ni precios menores o iguales a cero.");
-            }
-        } catch (NumberFormatException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de Formato",
-                    "Asegúrese de introducir valores numéricos válidos para los precios de compra y venta.");
-        }
-    }
-
-    @FXML
-    private void onCancelarClick() {
-        if (medicamentoSeleccionado != null) {
-            mostrarDetallesProducto(medicamentoSeleccionado);
-            lblMensaje.setText("Modificaciones canceladas.");
-        }
-    }
-
-    @FXML
-    private void volverAlMenu() {
-        try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaMenuPrincipal.fxml"));
-            Stage stage = (Stage) txtBuscador.getScene().getWindow();
-            stage.setScene(new Scene(loader.load(), 1080, 700));
-            stage.setTitle("FarmaTec - Menú Principal");
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaPuntoVenta.fxml"));
+            Stage stage = (Stage) tablaMedicamentos.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), 1120, 700));
+            stage.setTitle("FarmaTec - Punto de Venta");
             stage.centerOnScreen();
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    private void habilitarFormulario(boolean habilitar) {
-        txtNombre.setDisable(!habilitar);
-        txtMarca.setDisable(!habilitar);
-        txtConcentracion.setDisable(!habilitar);
-        txtUbicacion.setDisable(!habilitar);
-        txtPresentacion.setDisable(!habilitar);
-        txtPrecioCompra.setDisable(!habilitar);
-        txtPrecioVenta.setDisable(!habilitar);
-        btnGuardar.setDisable(!habilitar);
-        btnCancelar.setDisable(!habilitar);
-    }
-
-    private void limpiarFormulario() {
-        medicamentoSeleccionado = null;
-        txtCodigoBarras.clear();
-        txtNombre.clear();
-        txtMarca.clear();
-        txtConcentracion.clear();
-        txtUbicacion.clear();
-        txtPresentacion.clear();
-        txtPrecioCompra.clear();
-        txtPrecioVenta.clear();
+    @FXML
+    public void cerrarSesion() {
+        Sesion sesion = SesionManager.getSesionActual();
+        if (sesion != null) {
+            new UsuarioRepository().cerrarSesionBD(sesion);
+            SesionManager.limpiar();
+        }
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaLogin.fxml"));
+            Stage stage = (Stage) tablaMedicamentos.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), 900, 540));
+            stage.setTitle("FarmaTec - Iniciar Sesión");
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String contenido) {
@@ -229,32 +198,5 @@ public class VistaGestionInventario {
         alerta.setHeaderText(null);
         alerta.setContentText(contenido);
         alerta.showAndWait();
-    }
-
-    @FXML
-    public void irAVentas() {
-        cambiarVista("VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710);
-    }
-
-    @FXML
-    public void irACompras() {
-        cambiarVista("VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710);
-    }
-
-    @FXML
-    public void irAAlertas() {
-        cambiarVista("VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710);
-    }
-
-    private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
-        try {
-            FXMLLoader loader = new FXMLLoader(App.class.getResource(fxml));
-            Stage stage = (Stage) tablaMedicamentos.getScene().getWindow();
-            stage.setScene(new Scene(loader.load(), ancho, alto));
-            stage.setTitle(titulo);
-            stage.centerOnScreen();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 }

@@ -82,6 +82,9 @@ public class ControladorVentas {
     }
 
     private void cargarPromocionesVigentes() {
+        promocionesActivas = new ArrayList<>();
+        if (lblPromocionesActivas == null) return;
+
         promocionesActivas = obtenerRecordatorioPromociones();
         if (promocionesActivas == null || promocionesActivas.isEmpty()) {
             lblPromocionesActivas.setText("Sin descuentos activos hoy.");
