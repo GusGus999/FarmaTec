@@ -67,4 +67,16 @@ public class MenuPrincipalController {
             e.printStackTrace();
         }
     }
+    @FXML
+    public void abrirGestionInventario() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaGestionInventario.fxml"));
+            Stage stage = (Stage) btnAbrirCu03.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), 1080, 700));
+            stage.setTitle("FarmaTec - CU01 Gestión de Inventario");
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 }
