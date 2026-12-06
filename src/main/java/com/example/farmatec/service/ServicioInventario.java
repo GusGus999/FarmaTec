@@ -81,6 +81,10 @@ public class ServicioInventario {
         return medRepo.actualizar(med);
     }
 
+    public Medicamento obtenerMedicamentoPorCodigo(String codigo) {
+        return medRepo.obtenerPorCodigo(codigo);
+    }
+
     public boolean registrarIngresoCompra(Medicamento med, Lote lote, int idSesion) {
         if (med == null || lote == null || lote.getCantidad() <= 0 || lote.getNumeroLote() == null || lote.getNumeroLote().isBlank()) {
             return false;

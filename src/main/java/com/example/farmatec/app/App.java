@@ -12,7 +12,7 @@ public class App extends Application {
     public void start(Stage stage) throws IOException {
         FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/example/farmatec/VistaLogin.fxml"));
         Scene scene = new Scene(loader.load(), 860, 500);
-        stage.setTitle("FarmaTec - Recepción de Compras");
+        stage.setTitle("FarmaTec");
         stage.setScene(scene);
         stage.centerOnScreen();
         stage.show();

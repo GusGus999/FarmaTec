@@ -13,15 +13,13 @@
 
 <HBox prefHeight="540.0" prefWidth="900.0" style="-fx-background-color: #322938; -fx-font-family: 'Segoe UI', sans-serif;"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.example.farmatec.controller.LoginController">
+      fx:controller="com.example.farmatec.view.VistaLogin">
 
-    <!-- Panel Izquierdo: Identidad Visual -->
     <VBox prefWidth="400.0" spacing="20.0" style="-fx-background-color: #322938;">
         <padding>
             <Insets bottom="38.0" left="36.0" right="36.0" top="38.0" />
         </padding>
 
-        <!-- Logo / Emblema -->
         <HBox alignment="CENTER_LEFT" spacing="14.0">
             <StackPane prefHeight="48.0" prefWidth="48.0" style="-fx-background-color: #89A194; -fx-background-radius: 12;">
                 <Label style="-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #322938;" text="✚" />
@@ -38,7 +36,6 @@
 
         <Separator opacity="0.18" />
 
-        <!-- Tarjetas de Características -->
         <VBox spacing="12.0">
             <HBox alignment="CENTER_LEFT" spacing="12.0" style="-fx-background-color: rgba(255,255,255,0.06); -fx-background-radius: 10; -fx-padding: 12 14;">
                 <Label style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 4 9; -fx-background-radius: 8;" text="01" />
@@ -73,7 +70,6 @@
         </HBox>
     </VBox>
 
-    <!-- Panel Derecho: Tarjeta de Acceso -->
     <VBox alignment="CENTER" style="-fx-background-color: #F5F4EE;" HBox.hgrow="ALWAYS">
         <padding>
             <Insets bottom="36.0" left="44.0" right="44.0" top="36.0" />

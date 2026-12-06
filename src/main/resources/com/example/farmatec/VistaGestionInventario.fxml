@@ -8,7 +8,6 @@
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.example.farmatec.view.VistaGestionInventario">
 
-    <!-- Barra Superior Unificada -->
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #322938; -fx-padding: 12 24;">
             <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 22px; -fx-font-weight: bold;" text="FarmaTec" />
@@ -17,7 +16,7 @@
             <Button onAction="#irAVentas" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Punto de Venta" />
             <Button style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6;" text="Inventario" />
             <Button onAction="#irACompras" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Recepción Compras" />
-            <Button onAction="#irAAlertas" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Alertas y Remates" />
+            <Button style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Alertas y Remates" />
 
             <Region HBox.hgrow="ALWAYS" />
             <Label fx:id="lblNombreUsuario" style="-fx-text-fill: #CFC89A; -fx-font-weight: bold; -fx-font-size: 12px;" text="Usuario" />
@@ -25,14 +24,12 @@
         </HBox>
     </top>
 
-    <!-- Contenido Principal -->
     <center>
         <HBox spacing="18.0">
             <padding>
                 <Insets bottom="20.0" left="24.0" right="24.0" top="18.0" />
             </padding>
 
-            <!-- Área de Consulta y Tabla -->
             <VBox spacing="14.0" HBox.hgrow="ALWAYS">
                 <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #CFC89A; -fx-padding: 12 16; -fx-background-radius: 10;">
                     <Label style="-fx-font-weight: bold; -fx-text-fill: #322938; -fx-font-size: 13px;" text="Buscar Medicamento:" />
@@ -69,7 +66,6 @@
                 </VBox>
             </VBox>
 
-            <!-- Panel Derecho: Edición del Producto -->
             <VBox minWidth="300.0" prefWidth="320.0" spacing="12.0"
                   style="-fx-background-color: #FFFFFF; -fx-padding: 18; -fx-border-color: #CFC89A; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10;">
                 <Label style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #322938;" text="Ficha y Edición del Producto" />

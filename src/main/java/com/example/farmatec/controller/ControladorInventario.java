@@ -2,39 +2,48 @@ package com.example.farmatec.controller;
 
 import com.example.farmatec.model.Lote;
 import com.example.farmatec.model.Medicamento;
+import com.example.farmatec.model.Sesion;
+import com.example.farmatec.service.ServicioAutenticacion;
 import com.example.farmatec.service.ServicioInventario;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
 public class ControladorInventario {
 
-
     private final ServicioInventario servicioInventario = new ServicioInventario();
-    private int idSesionActiva = 1; // Se actualiza al iniciar sesión
+    private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
 
-    public void setIdSesionActiva(int idSesionActiva) {
-        this.idSesionActiva = idSesionActiva;
-    }
-
+    // CU01 - Consulta y edición de productos
     public List<Medicamento> consultarProductos(String criterio) {
         return servicioInventario.consultarProductos(criterio);
     }
 
     public boolean actualizarProducto(Medicamento med) {
         return servicioInventario.actualizarProducto(med);
-    }  
+    }
+
+    // CU03 - Recepción de compras
+    public Medicamento buscarMedicamentoPorCodigo(String codigo) {
+        if (codigo == null || codigo.isBlank()) {
+            return null;
+        }
+        return servicioInventario.obtenerMedicamentoPorCodigo(codigo.trim());
+    }
 
     public boolean registrarIngresoCompra(Medicamento med, Lote lote) {
-        if (lote == null || lote.getNumeroLote() == null || lote.getCantidad() <= 0) {
+        if (med == null || lote == null || lote.getNumeroLote() == null
+                || lote.getNumeroLote().isBlank() || lote.getCantidad() <= 0) {
             return false;
         }
-        return servicioInventario.registrarIngresoCompra(med, lote, idSesionActiva);
+        return servicioInventario.registrarIngresoCompra(med, lote, obtenerIdSesionActual());
     }
 
-    public boolean aplicarPromocion(int idLote, double porcentaje, LocalDateTime inicio, LocalDateTime fin) {
-        return servicioInventario.aplicarPromocion(idLote, porcentaje, inicio, fin, idSesionActiva);
+    public String verificarDemandaCompra(int idMedicamento) {
+        return servicioInventario.evaluarNecesidadCompra(idMedicamento);
     }
 
+    // CU04 - Alertas y promociones
     public List<Lote> obtenerLotesSemaforizados() {
         return servicioInventario.evaluarCaducidadesDiarias();
     }
@@ -43,11 +52,25 @@ public class ControladorInventario {
         return servicioInventario.calcularDescuentoSemaforo(lote);
     }
 
-    public String verificarDemandaCompra(int idMedicamento) {
-        return servicioInventario.evaluarNecesidadCompra(idMedicamento);
+    public boolean aplicarPromocion(int idLote, double porcentaje, LocalDateTime inicio, LocalDateTime fin) {
+        return servicioInventario.aplicarPromocion(idLote, porcentaje, inicio, fin, obtenerIdSesionActual());
     }
 
     public boolean registrarBajaMerma(int idLote, int cantidad) {
-        return servicioInventario.darDeBajaMerma(idLote, cantidad, idSesionActiva);
+        return servicioInventario.darDeBajaMerma(idLote, cantidad, obtenerIdSesionActual());
+    }
+
+    // Sesión
+    public String obtenerNombreUsuarioActual() {
+        Sesion sesion = servicioAutenticacion.getSesionActual();
+        if (sesion != null && sesion.getUsuario() != null) {
+            return sesion.getUsuario().getNombre();
+        }
+        return null;
+    }
+
+    private int obtenerIdSesionActual() {
+        Sesion sesion = servicioAutenticacion.getSesionActual();
+        return sesion != null ? sesion.getIdSesion() : 1;
     }
 }

@@ -4,9 +4,8 @@ import com.example.farmatec.model.Descuento;
 import com.example.farmatec.model.DetalleVenta;
 import com.example.farmatec.model.Lote;
 import com.example.farmatec.model.Sesion;
-import com.example.farmatec.model.SesionManager;
 import com.example.farmatec.model.Venta;
-import com.example.farmatec.repository.UsuarioRepository;
+import com.example.farmatec.service.ServicioAutenticacion;
 import com.example.farmatec.service.ServicioVentas;
 import com.example.farmatec.service.ValidadorCaducidad;
 
@@ -16,7 +15,7 @@ import java.util.Optional;
 public class ControladorVentas {
     private final ValidadorCaducidad validador = new ValidadorCaducidad();
     private final ServicioVentas servicioVentas = new ServicioVentas();
-    private final UsuarioRepository usuarioRepository = new UsuarioRepository();
+    private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
 
     public Lote consultarUbicacionYSugerirFEFO(String nombre) {
         if (nombre == null || nombre.isBlank()) {
@@ -57,7 +56,7 @@ public class ControladorVentas {
     }
 
     public String obtenerNombreCajeroActual() {
-        Sesion sesion = SesionManager.getSesionActual();
+        Sesion sesion = servicioAutenticacion.getSesionActual();
         if (sesion != null && sesion.getUsuario() != null) {
             return sesion.getUsuario().getNombre();
         }
@@ -65,15 +64,11 @@ public class ControladorVentas {
     }
 
     public int obtenerIdSesionActual() {
-        Sesion sesion = SesionManager.getSesionActual();
+        Sesion sesion = servicioAutenticacion.getSesionActual();
         return sesion != null ? sesion.getIdSesion() : 1;
     }
 
     public void cerrarSesion() {
-        Sesion sesion = SesionManager.getSesionActual();
-        if (sesion != null) {
-            usuarioRepository.cerrarSesionBD(sesion);
-            SesionManager.limpiar();
-        }
+        servicioAutenticacion.cerrarSesion();
     }
 }

@@ -1,10 +1,9 @@
-package com.example.farmatec.controller;
+package com.example.farmatec.view;
 
 import com.example.farmatec.app.App;
+import com.example.farmatec.controller.ControladorInventario;
 import com.example.farmatec.model.Lote;
 import com.example.farmatec.model.Medicamento;
-import com.example.farmatec.model.SesionManager;
-import com.example.farmatec.repository.MedicamentoRepository;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -14,7 +13,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
-public class RecepcionComprasController {
+public class VistaRecepcionCompras {
 
     @FXML private TextField txtCodigoBarras;
     @FXML private Label lblEstadoProducto;
@@ -41,7 +40,6 @@ public class RecepcionComprasController {
     @FXML private TableColumn<Lote, String> colUbicacion;
 
     private final ControladorInventario controladorInventario = new ControladorInventario();
-    private final MedicamentoRepository medicamentoRepo = new MedicamentoRepository();
     private final ObservableList<Lote> historialSesion = FXCollections.observableArrayList();
 
     private Medicamento medicamentoActual;
@@ -49,10 +47,6 @@ public class RecepcionComprasController {
 
     @FXML
     public void initialize() {
-        if (SesionManager.getSesionActual() != null) {
-            controladorInventario.setIdSesionActiva(SesionManager.getSesionActual().getIdSesion());
-        }
-
         colCodigo.setCellValueFactory(c -> new SimpleStringProperty(ultimoCodigoBuscado));
         colMedicamento.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreMedicamento()));
         colLote.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNumeroLote()));
@@ -71,7 +65,7 @@ public class RecepcionComprasController {
             return;
         }
 
-        medicamentoActual = medicamentoRepo.obtenerPorCodigo(codigo);
+        medicamentoActual = controladorInventario.buscarMedicamentoPorCodigo(codigo);
         if (medicamentoActual != null) {
             lblEstadoProducto.setText("✓ Producto en Catálogo (Solo sumar lote)");
             lblEstadoProducto.setStyle("-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 8;");

@@ -3,9 +3,6 @@ package com.example.farmatec.view;
 import com.example.farmatec.app.App;
 import com.example.farmatec.controller.ControladorInventario;
 import com.example.farmatec.model.Medicamento;
-import com.example.farmatec.model.Sesion;
-import com.example.farmatec.model.SesionManager;
-
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -52,11 +49,10 @@ public class VistaGestionInventario {
 
     @FXML
     public void initialize() {
-        Sesion sesionActiva = SesionManager.getSesionActual();
-        if (sesionActiva != null && sesionActiva.getUsuario() != null) {
-            lblNombreUsuario.setText(sesionActiva.getUsuario().getNombre());
+        String nombre = controlador.obtenerNombreUsuarioActual();
+        if (nombre != null) {
+            lblNombreUsuario.setText(nombre);
         }
-
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigoBarras"));
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
         colMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
@@ -243,10 +239,10 @@ public class VistaGestionInventario {
         cambiarVista("/com/example/farmatec/VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710);
     }
 
-    @FXML
+    /**@FXML
     public void irAAlertas() {
         cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710);
-    }
+    }**/
 
     private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
         try {

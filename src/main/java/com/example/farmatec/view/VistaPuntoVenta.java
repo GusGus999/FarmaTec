@@ -6,6 +6,7 @@ import com.example.farmatec.model.Descuento;
 import com.example.farmatec.model.DetalleVenta;
 import com.example.farmatec.model.Lote;
 import com.example.farmatec.model.Venta;
+
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -135,11 +136,11 @@ public class VistaPuntoVenta {
 
     public void mostrarAlertaRestrictiva() {
         if (loteRechazadoActual != null) {
-            lblMensajeCaducado.setText("⛔ VENTA BLOQUEADA: El lote " + loteRechazadoActual.getNumeroLote()
+            lblMensajeCaducado.setText("VENTA BLOQUEADA: El lote " + loteRechazadoActual.getNumeroLote()
                     + " (" + loteRechazadoActual.getNombreMedicamento() + ") venció el " + loteRechazadoActual.getFechaCaducidad()
                     + ". Retírelo del anaquel para baja por merma.");
         } else {
-            lblMensajeCaducado.setText("⛔ VENTA BLOQUEADA: El lote seleccionado está caducado. Retírelo del anaquel para baja por merma.");
+            lblMensajeCaducado.setText("VENTA BLOQUEADA: El lote seleccionado está caducado. Retírelo del anaquel para baja por merma.");
         }
         boxAlertaCaducado.setVisible(true);
         boxAlertaCaducado.setManaged(true);
@@ -279,8 +280,7 @@ public class VistaPuntoVenta {
 
     @FXML public void irAInventario() { cambiarVista("/com/example/farmatec/VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
     @FXML public void irACompras() { cambiarVista("/com/example/farmatec/VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710); }
-    @FXML public void irAAlertas() { cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
-    @FXML public void volverAlMenu() { cambiarVista("/com/example/farmatec/VistaMenuPrincipal.fxml", "FarmaTec - Panel Principal", 1040, 680); }
+    //@FXML public void irAAlertas() { cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
 
     @FXML
     public void cerrarSesion() {
