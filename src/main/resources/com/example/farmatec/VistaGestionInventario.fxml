@@ -1,54 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane prefHeight="710.0" prefWidth="1180.0" style="-fx-background-color: #F5F4EE; -fx-font-family: 'Segoe UI', sans-serif;"
-            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.example.farmatec.view.VistaGestionInventario">
+<BorderPane prefHeight="710.0" prefWidth="1180.0" styleClass="app-root" stylesheets="@/com/example/farmatec/style/Style.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.farmatec.view.VistaGestionInventario">
 
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #322938; -fx-padding: 12 24;">
-            <Label style="-fx-text-fill: #CFC89A; -fx-font-size: 22px; -fx-font-weight: bold;" text="FarmaTec" />
-            <Label style="-fx-text-fill: #6D6273; -fx-font-size: 18px;" text="|" />
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="navbar">
+            <Label styleClass="navbar-brand" text="FarmaTec" />
+            <Label styleClass="navbar-divider" text="|" />
 
-            <Button onAction="#irAVentas" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Punto de Venta" />
-            <Button style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6;" text="Inventario" />
-            <Button onAction="#irACompras" style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Recepción Compras" />
-            <Button style="-fx-background-color: transparent; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 12; -fx-cursor: hand;" text="Alertas y Remates" />
+            <Button onAction="#irAVentas" styleClass="nav-btn" text="Punto de Venta" />
+            <Button styleClass="nav-btn-active" text="Inventario" />
+            <Button onAction="#irACompras" styleClass="nav-btn" text="Recepción Compras" />
+            <Button styleClass="nav-btn" text="Alertas y Remates" />
 
             <Region HBox.hgrow="ALWAYS" />
-            <Label fx:id="lblNombreUsuario" style="-fx-text-fill: #CFC89A; -fx-font-weight: bold; -fx-font-size: 12px;" text="Usuario" />
-            <Button onAction="#volverAlMenu" style="-fx-background-color: #CFC89A; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 12; -fx-background-radius: 6; -fx-cursor: hand;" text="Inicio" />
+            <Label fx:id="lblNombreUsuario" styleClass="navbar-user" text="Usuario" />
         </HBox>
     </top>
 
     <center>
-        <HBox spacing="18.0">
-            <padding>
-                <Insets bottom="20.0" left="24.0" right="24.0" top="18.0" />
-            </padding>
-
+        <HBox spacing="18.0" styleClass="content-wrapper">
             <VBox spacing="14.0" HBox.hgrow="ALWAYS">
-                <HBox alignment="CENTER_LEFT" spacing="10.0" style="-fx-background-color: #CFC89A; -fx-padding: 12 16; -fx-background-radius: 10;">
-                    <Label style="-fx-font-weight: bold; -fx-text-fill: #322938; -fx-font-size: 13px;" text="Buscar Medicamento:" />
-                    <TextField fx:id="txtBuscador" onAction="#onBuscarClick" prefWidth="310.0" promptText="Escriba nombre, marca o código de barras..."
-                               style="-fx-background-radius: 6; -fx-border-color: #322938; -fx-border-radius: 6; -fx-background-color: #FFFFFF;" />
-                    <Button onAction="#onBuscarClick"
-                            style="-fx-background-color: #322938; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 7 16; -fx-cursor: hand;"
-                            text="Buscar" />
-                    <Button onAction="#cargarCatalogoGeneral"
-                            style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-background-radius: 6; -fx-padding: 7 14; -fx-cursor: hand;"
-                            text="Ver Todo" />
+                <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="toolbar-olive">
+                    <Label styleClass="toolbar-label" text="Buscar Medicamento:" />
+                    <TextField fx:id="txtBuscador" onAction="#onBuscarClick" prefWidth="310.0" promptText="Escriba nombre, marca o código de barras..." styleClass="input-search" />
+                    <Button onAction="#onBuscarClick" styleClass="btn-primary" text="Buscar" />
+                    <Button onAction="#cargarCatalogoGeneral" styleClass="btn-success" text="Ver Todo" />
                     <Region HBox.hgrow="ALWAYS" />
-                    <Label fx:id="lblContador"
-                           style="-fx-background-color: #322938; -fx-text-fill: #CFC89A; -fx-font-weight: bold; -fx-padding: 5 12; -fx-background-radius: 10; -fx-font-size: 12px;"
-                           text="0 Productos" />
+                    <Label fx:id="lblContador" styleClass="badge-dark" text="0 Productos" />
                 </HBox>
 
-                <VBox spacing="8.0" style="-fx-background-color: #FFFFFF; -fx-border-color: #E2DFD2; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 16;" VBox.vgrow="ALWAYS">
-                    <Label style="-fx-font-weight: bold; -fx-text-fill: #322938; -fx-font-size: 15px;" text="Catálogo de Medicamentos y Existencias Vigentes" />
+                <VBox spacing="8.0" styleClass="card" VBox.vgrow="ALWAYS">
+                    <Label styleClass="section-title" text="Catálogo de Medicamentos y Existencias Vigentes" />
                     <TableView fx:id="tablaMedicamentos" VBox.vgrow="ALWAYS">
                         <columnResizePolicy>
                             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
@@ -66,63 +51,58 @@
                 </VBox>
             </VBox>
 
-            <VBox minWidth="300.0" prefWidth="320.0" spacing="12.0"
-                  style="-fx-background-color: #FFFFFF; -fx-padding: 18; -fx-border-color: #CFC89A; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10;">
-                <Label style="-fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #322938;" text="Ficha y Edición del Producto" />
+            <VBox minWidth="300.0" prefWidth="320.0" spacing="12.0" styleClass="card-border-olive">
+                <Label styleClass="section-title" text="Ficha y Edición del Producto" />
 
                 <VBox spacing="3.0">
-                    <Label style="-fx-font-size: 11px; -fx-text-fill: #5A5260;" text="Código de Barras (Solo lectura):" />
-                    <TextField fx:id="txtCodigoBarras" editable="false" style="-fx-background-color: #EEEEEE; -fx-text-fill: #666666; -fx-background-radius: 5;" />
+                    <Label styleClass="field-label" text="Código de Barras (Solo lectura):" />
+                    <TextField fx:id="txtCodigoBarras" editable="false" styleClass="input-readonly" />
                 </VBox>
 
                 <HBox spacing="10.0">
                     <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                        <Label style="-fx-font-size: 11px; -fx-text-fill: #5A5260;" text="Nombre:" />
-                        <TextField fx:id="txtNombre" style="-fx-background-radius: 5;" />
+                        <Label styleClass="field-label" text="Nombre:" />
+                        <TextField fx:id="txtNombre" styleClass="input-field" />
                     </VBox>
                     <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                        <Label style="-fx-font-size: 11px; -fx-text-fill: #5A5260;" text="Marca:" />
-                        <TextField fx:id="txtMarca" style="-fx-background-radius: 5;" />
+                        <Label styleClass="field-label" text="Marca:" />
+                        <TextField fx:id="txtMarca" styleClass="input-field" />
                     </VBox>
                 </HBox>
 
                 <HBox spacing="10.0">
                     <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                        <Label style="-fx-font-size: 11px; -fx-text-fill: #5A5260;" text="Concentración:" />
-                        <TextField fx:id="txtConcentracion" style="-fx-background-radius: 5;" />
+                        <Label styleClass="field-label" text="Concentración:" />
+                        <TextField fx:id="txtConcentracion" styleClass="input-field" />
                     </VBox>
                     <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                        <Label style="-fx-font-size: 11px; -fx-text-fill: #5A5260;" text="Ubicación Anaquel:" />
-                        <TextField fx:id="txtUbicacion" style="-fx-background-radius: 5;" />
+                        <Label styleClass="field-label" text="Ubicación Anaquel:" />
+                        <TextField fx:id="txtUbicacion" styleClass="input-field" />
                     </VBox>
                 </HBox>
 
                 <VBox spacing="3.0">
-                    <Label style="-fx-font-size: 11px; -fx-text-fill: #5A5260;" text="Presentación:" />
-                    <TextField fx:id="txtPresentacion" style="-fx-background-radius: 5;" />
+                    <Label styleClass="field-label" text="Presentación:" />
+                    <TextField fx:id="txtPresentacion" styleClass="input-field" />
                 </VBox>
 
                 <HBox spacing="10.0">
                     <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                        <Label style="-fx-font-size: 11px; -fx-text-fill: #5A5260;" text="Precio Compra ($):" />
-                        <TextField fx:id="txtPrecioCompra" style="-fx-background-radius: 5;" />
+                        <Label styleClass="field-label" text="Precio Compra ($):" />
+                        <TextField fx:id="txtPrecioCompra" styleClass="input-field" />
                     </VBox>
                     <VBox spacing="3.0" HBox.hgrow="ALWAYS">
-                        <Label style="-fx-font-size: 11px; -fx-text-fill: #5A5260;" text="Precio Venta ($):" />
-                        <TextField fx:id="txtPrecioVenta" style="-fx-background-radius: 5;" />
+                        <Label styleClass="field-label" text="Precio Venta ($):" />
+                        <TextField fx:id="txtPrecioVenta" styleClass="input-field" />
                     </VBox>
                 </HBox>
 
                 <Region VBox.vgrow="ALWAYS" />
 
                 <VBox alignment="CENTER" spacing="10.0">
-                    <Button fx:id="btnGuardar" maxWidth="Infinity" onAction="#onGuardarClick" prefHeight="36.0"
-                            style="-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-background-radius: 6; -fx-cursor: hand;"
-                            text="✓ Actualizar Producto" />
-                    <Button fx:id="btnCancelar" maxWidth="Infinity" onAction="#onCancelarClick" prefHeight="30.0"
-                            style="-fx-background-color: #A14016; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-background-radius: 6; -fx-cursor: hand;"
-                            text="Cancelar Modificación" />
-                    <Label fx:id="lblMensaje" style="-fx-text-fill: #322938; -fx-font-weight: bold; -fx-font-size: 11px;" wrapText="true" />
+                    <Button fx:id="btnGuardar" maxWidth="Infinity" onAction="#onGuardarClick" prefHeight="36.0" styleClass="btn-success" text="✓ Actualizar Producto" />
+                    <Button fx:id="btnCancelar" maxWidth="Infinity" onAction="#onCancelarClick" prefHeight="30.0" styleClass="btn-danger" text="Cancelar Modificación" />
+                    <Label fx:id="lblMensaje" styleClass="status-message" wrapText="true" />
                 </VBox>
             </VBox>
         </HBox>

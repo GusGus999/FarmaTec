@@ -1,0 +1,535 @@
+/* ==========================================================================
+   FarmaTec - Hoja de Estilos Global (JavaFX CSS)
+   Paleta Oficial:
+   - Oscuro Primario : #322938
+   - Verde Salvia    : #89A194
+   - Crema Oliva     : #CFC89A
+   - Ocre / Ámbar    : #CC883A
+   - Terracota       : #A14016
+   ========================================================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", system-ui, sans-serif;
+
+    /* Variables de Color de Marca */
+    -color-oscuro: #322938;
+    -color-salvia: #89A194;
+    -color-crema-oliva: #CFC89A;
+    -color-ocre: #D4A017;
+    -color-terracota: #A14016;
+
+    /* Superficies y Neutros */
+    -color-fondo-app: #F5F4EE;
+    -color-blanco: #FFFFFF;
+    -color-input-bg: #F9F8F4;
+    -color-borde-suave: #E2DFD2;
+    -color-texto-secundario: #5A5260;
+    -color-divisor-nav: #6D6273;
+    -color-readonly-bg: #EEEEEE;
+    -color-readonly-txt: #666666;
+}
+
+/* --------------------------------------------------------------------------
+   Contenedores Base
+   -------------------------------------------------------------------------- */
+.app-root {
+    -fx-background-color: -color-fondo-app;
+}
+
+.content-wrapper {
+    -fx-padding: 18 24 20 24;
+}
+
+.content-wrapper-compact {
+    -fx-padding: 16 24 20 24;
+}
+
+/* --------------------------------------------------------------------------
+   Barra de Navegación Superior (Navbar)
+   -------------------------------------------------------------------------- */
+.navbar {
+    -fx-background-color: -color-oscuro;
+    -fx-padding: 12 24;
+}
+
+.navbar-brand {
+    -fx-text-fill: -color-crema-oliva;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.navbar-divider {
+    -fx-text-fill: -color-divisor-nav;
+    -fx-font-size: 18px;
+}
+
+.nav-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-blanco;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.nav-btn:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.12);
+}
+
+.nav-btn-active {
+    -fx-background-color: -color-salvia;
+    -fx-text-fill: -color-oscuro;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12;
+    -fx-background-radius: 6;
+}
+
+.navbar-user {
+    -fx-text-fill: -color-crema-oliva;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Banners de Promociones y Alertas Críticas
+   -------------------------------------------------------------------------- */
+.promo-banner {
+    -fx-background-color: -color-ocre;
+    -fx-padding: 8 24;
+}
+
+.promo-badge {
+    -fx-background-color: -color-oscuro;
+    -fx-text-fill: -color-crema-oliva;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 3 8;
+    -fx-background-radius: 6;
+}
+
+.promo-text {
+    -fx-text-fill: -color-blanco;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.alert-danger {
+    -fx-background-color: -color-terracota;
+    -fx-padding: 12 18;
+    -fx-background-radius: 10;
+}
+
+.alert-danger-text {
+    -fx-text-fill: -color-blanco;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.info-hint-olive {
+    -fx-background-color: -color-crema-oliva;
+    -fx-text-fill: -color-oscuro;
+    -fx-padding: 10 12;
+    -fx-background-radius: 6;
+    -fx-font-size: 12px;
+}
+
+/* --------------------------------------------------------------------------
+   Tarjetas y Paneles (Cards & Toolbars)
+   -------------------------------------------------------------------------- */
+.toolbar-olive {
+    -fx-background-color: -color-crema-oliva;
+    -fx-padding: 12 16;
+    -fx-background-radius: 10;
+}
+
+.toolbar-olive-lg {
+    -fx-background-color: -color-crema-oliva;
+    -fx-padding: 16;
+    -fx-background-radius: 12;
+}
+
+.card {
+    -fx-background-color: -color-blanco;
+    -fx-border-color: -color-borde-suave;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 16;
+}
+
+.card-rounded-lg {
+    -fx-background-color: -color-blanco;
+    -fx-border-color: -color-borde-suave;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 16;
+}
+
+.card-border-olive {
+    -fx-background-color: -color-blanco;
+    -fx-border-color: -color-crema-oliva;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 18;
+}
+
+.card-border-sage {
+    -fx-background-color: -color-blanco;
+    -fx-border-color: -color-salvia;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 16;
+}
+
+.card-fefo {
+    -fx-background-color: -color-blanco;
+    -fx-border-color: -color-salvia;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 14 18;
+}
+
+.card-dark {
+    -fx-background-color: -color-oscuro;
+    -fx-background-radius: 12;
+    -fx-padding: 20;
+}
+
+.card-dark-summary-box {
+    -fx-background-color: rgba(255, 255, 255, 0.08);
+    -fx-padding: 14;
+    -fx-background-radius: 8;
+}
+
+/* --------------------------------------------------------------------------
+   Tipografía y Etiquetas (Labels & Badges)
+   -------------------------------------------------------------------------- */
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-oscuro;
+}
+
+.section-title-sm {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-oscuro;
+}
+
+.section-title-light {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-crema-oliva;
+}
+
+.toolbar-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-oscuro;
+    -fx-font-size: 13px;
+}
+
+.toolbar-label-lg {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-oscuro;
+    -fx-font-size: 14px;
+}
+
+.field-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-texto-secundario;
+}
+
+.field-label-bold {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-oscuro;
+}
+
+.field-label-light {
+    -fx-text-fill: -color-blanco;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.fefo-title {
+    -fx-text-fill: -color-oscuro;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.fefo-detail {
+    -fx-text-fill: -color-oscuro;
+    -fx-font-size: 12px;
+}
+
+.fefo-subdetail {
+    -fx-text-fill: -color-texto-secundario;
+    -fx-font-size: 12px;
+}
+
+.status-message {
+    -fx-text-fill: -color-oscuro;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+}
+
+/* Badges / Píldoras */
+.badge-dark {
+    -fx-background-color: -color-oscuro;
+    -fx-text-fill: -color-crema-oliva;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12;
+    -fx-background-radius: 10;
+    -fx-font-size: 12px;
+}
+
+.badge-sage {
+    -fx-background-color: -color-salvia;
+    -fx-text-fill: -color-oscuro;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 3 10;
+    -fx-background-radius: 10;
+}
+
+.badge-ochre {
+    -fx-background-color: -color-ocre;
+    -fx-text-fill: -color-blanco;
+    -fx-font-weight: bold;
+    -fx-padding: 6 14;
+    -fx-background-radius: 8;
+}
+
+/* Totales en Resumen de Cobro */
+.total-caption {
+    -fx-text-fill: -color-crema-oliva;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.total-amount {
+    -fx-text-fill: -color-salvia;
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+}
+
+.change-label {
+    -fx-text-fill: -color-crema-oliva;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.change-amount {
+    -fx-text-fill: -color-crema-oliva;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+/* --------------------------------------------------------------------------
+   Botones (Con estados :hover y :pressed)
+   -------------------------------------------------------------------------- */
+.btn-primary {
+    -fx-background-color: -color-oscuro;
+    -fx-text-fill: -color-blanco;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 7 16;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: derive(-color-oscuro, 18%);
+}
+
+.btn-primary:pressed {
+    -fx-background-color: derive(-color-oscuro, -12%);
+}
+
+.btn-success {
+    -fx-background-color: -color-salvia;
+    -fx-text-fill: -color-oscuro;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 7 14;
+    -fx-cursor: hand;
+}
+
+.btn-success:hover {
+    -fx-background-color: derive(-color-salvia, -10%);
+}
+
+.btn-success:pressed {
+    -fx-background-color: derive(-color-salvia, -18%);
+}
+
+.btn-success-lg {
+    -fx-background-color: -color-salvia;
+    -fx-text-fill: -color-oscuro;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-padding: 12;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.btn-success-lg:hover {
+    -fx-background-color: derive(-color-salvia, -10%);
+}
+
+.btn-warning {
+    -fx-background-color: -color-ocre;
+    -fx-text-fill: -color-blanco;
+    -fx-font-weight: bold;
+    -fx-padding: 8 14;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.btn-warning:hover {
+    -fx-background-color: derive(-color-ocre, -10%);
+}
+
+.btn-danger {
+    -fx-background-color: -color-terracota;
+    -fx-text-fill: -color-blanco;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+    -fx-padding: 6 12;
+    -fx-cursor: hand;
+}
+
+.btn-danger:hover {
+    -fx-background-color: derive(-color-terracota, -12%);
+}
+
+.btn-danger-lg {
+    -fx-background-color: -color-terracota;
+    -fx-text-fill: -color-blanco;
+    -fx-font-weight: bold;
+    -fx-padding: 10;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.btn-danger-lg:hover {
+    -fx-background-color: derive(-color-terracota, -12%);
+}
+
+.btn-danger-outline {
+    -fx-background-color: -color-fondo-app;
+    -fx-text-fill: -color-terracota;
+    -fx-border-color: -color-terracota;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 4 10;
+    -fx-cursor: hand;
+}
+
+.btn-danger-outline:hover {
+    -fx-background-color: -color-terracota;
+    -fx-text-fill: -color-blanco;
+}
+
+.btn-light-danger {
+    -fx-background-color: -color-blanco;
+    -fx-text-fill: -color-terracota;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.btn-light-danger:hover {
+    -fx-background-color: -color-fondo-app;
+}
+
+/* --------------------------------------------------------------------------
+   Campos de Entrada (TextField, DatePicker)
+   -------------------------------------------------------------------------- */
+.input-field {
+    -fx-background-color: -color-blanco;
+    -fx-border-color: -color-borde-suave;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+
+.input-field:focused {
+    -fx-border-color: -color-salvia;
+    -fx-border-width: 1.5;
+}
+
+.input-search {
+    -fx-background-color: -color-blanco;
+    -fx-border-color: -color-oscuro;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.input-search:focused {
+    -fx-border-color: -color-ocre;
+    -fx-border-width: 1.5;
+}
+
+.input-readonly {
+    -fx-background-color: -color-readonly-bg;
+    -fx-text-fill: -color-readonly-txt;
+    -fx-background-radius: 5;
+}
+
+.input-cash {
+    -fx-background-color: -color-blanco;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 6;
+}
+
+/* --------------------------------------------------------------------------
+   Personalización de Tablas (TableView) con la Paleta FarmaTec
+   -------------------------------------------------------------------------- */
+.table-view {
+    -fx-background-color: -color-blanco;
+    -fx-border-color: -color-borde-suave;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: -color-oscuro;
+    -fx-background-radius: 7 7 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-background-color: transparent;
+    -fx-size: 34px;
+    -fx-border-color: transparent rgba(255, 255, 255, 0.12) transparent transparent;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: -color-crema-oliva;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.table-row-cell {
+    -fx-background-color: -color-blanco;
+    -fx-border-color: transparent transparent -color-fondo-app transparent;
+    -fx-cell-size: 32px;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: -color-input-bg;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: rgba(137, 161, 148, 0.35);
+    -fx-text-fill: -color-oscuro;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: -color-oscuro;
+    -fx-font-weight: bold;
+}

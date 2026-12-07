@@ -10,11 +10,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public class ControladorInventario {
-
     private final ServicioInventario servicioInventario = new ServicioInventario();
     private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
 
-    // CU01 - Consulta y edición de productos
+    // Consulta y edición de productos
     public List<Medicamento> consultarProductos(String criterio) {
         return servicioInventario.consultarProductos(criterio);
     }
@@ -23,7 +22,7 @@ public class ControladorInventario {
         return servicioInventario.actualizarProducto(med);
     }
 
-    // CU03 - Recepción de compras
+    // Recepción de compras
     public Medicamento buscarMedicamentoPorCodigo(String codigo) {
         if (codigo == null || codigo.isBlank()) {
             return null;
@@ -43,7 +42,7 @@ public class ControladorInventario {
         return servicioInventario.evaluarNecesidadCompra(idMedicamento);
     }
 
-    // CU04 - Alertas y promociones
+    // Alertas y promociones
     public List<Lote> obtenerLotesSemaforizados() {
         return servicioInventario.evaluarCaducidadesDiarias();
     }

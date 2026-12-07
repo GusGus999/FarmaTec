@@ -1,0 +1,123 @@
+@import "Style.css";
+
+.login-root {
+    -fx-background-color: -color-oscuro;
+}
+
+/* Panel Izquierdo (Identidad Visual) */
+.login-brand-panel {
+    -fx-background-color: -color-oscuro;
+    -fx-padding: 38 36 38 36;
+}
+
+.login-logo-box {
+    -fx-background-color: -color-salvia;
+    -fx-background-radius: 12;
+}
+
+.login-logo-icon {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-oscuro;
+}
+
+.login-brand-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-crema-oliva;
+}
+
+.login-brand-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-salvia;
+    -fx-font-weight: bold;
+}
+
+.login-description {
+    -fx-font-size: 13px;
+    -fx-text-fill: #E6E1D3;
+    -fx-line-spacing: 3;
+}
+
+.login-status-dot {
+    -fx-text-fill: -color-salvia;
+    -fx-font-size: 12px;
+}
+
+.login-status-text {
+    -fx-text-fill: -color-crema-oliva;
+    -fx-font-size: 12px;
+}
+
+/* Panel Derecho (Formulario) */
+.login-form-panel {
+    -fx-background-color: -color-fondo-app;
+    -fx-padding: 36 44 36 44;
+}
+
+.login-card {
+    -fx-background-color: -color-blanco;
+    -fx-background-radius: 14;
+    -fx-border-color: -color-borde-suave;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 14;
+    -fx-padding: 32;
+}
+
+.login-welcome-title {
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-oscuro;
+}
+
+.login-welcome-subtitle {
+    -fx-font-size: 13px;
+    -fx-text-fill: -color-texto-secundario;
+}
+
+.login-field-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-oscuro;
+    -fx-font-size: 12px;
+}
+
+.login-input {
+    -fx-background-color: -color-input-bg;
+    -fx-border-color: -color-crema-oliva;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-font-size: 13px;
+}
+
+.login-input:focused {
+    -fx-border-color: -color-salvia;
+    -fx-background-color: -color-blanco;
+}
+
+.login-password-input {
+    -fx-padding: 0 12;
+}
+
+.btn-login-submit {
+    -fx-background-color: -color-oscuro;
+    -fx-text-fill: -color-crema-oliva;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.btn-login-submit:hover {
+    -fx-background-color: derive(-color-oscuro, 16%);
+}
+
+.btn-login-submit:pressed {
+    -fx-background-color: derive(-color-oscuro, -10%);
+}
+
+.login-error-message {
+    -fx-text-fill: -color-terracota;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
