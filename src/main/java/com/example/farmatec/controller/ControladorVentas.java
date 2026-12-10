@@ -38,6 +38,9 @@ public class ControladorVentas {
         return servicioVentas.registrarSalidaInventario(venta, detalles);
     }
 
+
+
+
     public boolean esLoteAptoParaVenta(Lote lote) {
         return validador.validarVigenciaLote(lote);
     }

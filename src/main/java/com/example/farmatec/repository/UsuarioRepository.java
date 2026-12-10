@@ -2,46 +2,82 @@ package com.example.farmatec.repository;
 
 import com.example.farmatec.model.Sesion;
 import com.example.farmatec.model.Usuario;
+
 import java.sql.*;
 import java.time.LocalDateTime;
 
 public class UsuarioRepository {
 
-    public Sesion autenticarYAbrirSesion(String nombreUsuario, String credencial) {
-        String sqlUser = "SELECT * FROM USUARIO WHERE nombre = ? AND credencial = ?";
-        String sqlSesion = "INSERT INTO SESION (id_usuario, inicio) VALUES (?, NOW())";
+    public Usuario buscarPorNombre(String nombreUsuario) {
+        String sqlUser = "SELECT id_usuario, nombre, rol, credencial FROM USUARIO WHERE nombre = ?";
 
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement psUser = conn.prepareStatement(sqlUser)) {
             psUser.setString(1, nombreUsuario);
-            psUser.setString(2, credencial);
 
             try (ResultSet rs = psUser.executeQuery()) {
                 if (rs.next()) {
-                    Usuario u = new Usuario(
+                    return new Usuario(
                             rs.getInt("id_usuario"),
                             rs.getString("nombre"),
                             rs.getString("rol"),
                             rs.getString("credencial")
                     );
-
-                    try (PreparedStatement psSes = conn.prepareStatement(sqlSesion, Statement.RETURN_GENERATED_KEYS)) {
-                        psSes.setInt(1, u.getIdUsuario());
-                        psSes.executeUpdate();
-                        try (ResultSet rsSes = psSes.getGeneratedKeys()) {
-                            if (rsSes.next()) {
-                                Sesion sesion = new Sesion(rsSes.getInt(1), u.getIdUsuario(), LocalDateTime.now(), null);
-                                sesion.setUsuario(u);
-                                return sesion;
-                            }
-                        }
-                    }
                 }
             }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return null;
+    }
+
+    public Sesion abrirSesion(Usuario usuario) {
+        if (usuario == null) return null;
+        String sqlSesion = "INSERT INTO SESION (id_usuario, inicio) VALUES (?, NOW())";
+
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement psSes = conn.prepareStatement(sqlSesion, Statement.RETURN_GENERATED_KEYS)) {
+            psSes.setInt(1, usuario.getIdUsuario());
+            psSes.executeUpdate();
+
+            try (ResultSet rsSes = psSes.getGeneratedKeys()) {
+                if (rsSes.next()) {
+                    Sesion sesion = new Sesion(rsSes.getInt(1), usuario.getIdUsuario(), LocalDateTime.now(), null);
+                    sesion.setUsuario(usuario);
+                    return sesion;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public boolean guardarUsuarioConHash(String nombre, String rol, String hashCredencial) {
+        String sql = "INSERT INTO USUARIO (nombre, rol, credencial) VALUES (?, ?, ?)";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, nombre);
+            ps.setString(2, rol);
+            ps.setString(3, hashCredencial);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public boolean actualizarCredencialHash(int idUsuario, String nuevoHash) {
+        String sql = "UPDATE USUARIO SET credencial = ? WHERE id_usuario = ?";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, nuevoHash);
+            ps.setInt(2, idUsuario);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public void cerrarSesionBD(Sesion sesion) {

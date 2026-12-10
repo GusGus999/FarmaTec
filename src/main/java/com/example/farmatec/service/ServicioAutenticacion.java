@@ -1,22 +1,67 @@
 package com.example.farmatec.service;
 
 import com.example.farmatec.model.Sesion;
+import com.example.farmatec.model.Usuario;
 import com.example.farmatec.repository.UsuarioRepository;
+import org.mindrot.jbcrypt.BCrypt;
 
 public class ServicioAutenticacion {
-    // Sesión activa de la aplicación (reemplaza a SesionManager).
-    // Es estática para que todos los controladores compartan la misma sesión
-    // aunque cada uno cree su propia instancia del servicio.
+
+    private static final int BCRYPT_LOG_ROUNDS = 12;
+
     private static Sesion sesionActual;
 
     private final UsuarioRepository usuarioRepository = new UsuarioRepository();
+
+    public String encriptarPassword(String passwordPlana) {
+        if (passwordPlana == null || passwordPlana.isBlank()) {
+            throw new IllegalArgumentException("La contraseña no puede estar vacía.");
+        }
+        return BCrypt.hashpw(passwordPlana, BCrypt.gensalt(BCRYPT_LOG_ROUNDS));
+    }
+
+    public boolean verificarPassword(String credencialPlana, String hashAlmacenado) {
+        if (credencialPlana == null || credencialPlana.isBlank()
+                || hashAlmacenado == null || hashAlmacenado.isBlank()) {
+            return false;
+        }
+        try {
+            return BCrypt.checkpw(credencialPlana, hashAlmacenado);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    public boolean registrarUsuario(String nombreUsuario, String rol, String passwordPlana) {
+        if (nombreUsuario == null || nombreUsuario.isBlank()
+                || rol == null || rol.isBlank()
+                || passwordPlana == null || passwordPlana.isBlank()) {
+            return false;
+        }
+        String hash = encriptarPassword(passwordPlana);
+        return usuarioRepository.guardarUsuarioConHash(nombreUsuario.trim(), rol.trim(), hash);
+    }
+
+    public boolean cambiarPassword(int idUsuario, String nuevaPasswordPlana) {
+        if (idUsuario <= 0 || nuevaPasswordPlana == null || nuevaPasswordPlana.isBlank()) {
+            return false;
+        }
+        String nuevoHash = encriptarPassword(nuevaPasswordPlana);
+        return usuarioRepository.actualizarCredencialHash(idUsuario, nuevoHash);
+    }
 
     public Sesion iniciarSesion(String nombreUsuario, String credencial) {
         if (nombreUsuario == null || nombreUsuario.isBlank()
                 || credencial == null || credencial.isBlank()) {
             return null;
         }
-        Sesion sesion = usuarioRepository.autenticarYAbrirSesion(nombreUsuario.trim(), credencial);
+
+        Usuario usuario = usuarioRepository.buscarPorNombre(nombreUsuario.trim());
+        if (usuario == null || !verificarPassword(credencial, usuario.getCredencial())) {
+            return null;
+        }
+
+        Sesion sesion = usuarioRepository.abrirSesion(usuario);
         if (sesion != null) {
             sesionActual = sesion;
         }

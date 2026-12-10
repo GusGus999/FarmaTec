@@ -1,10 +1,12 @@
 package com.example.farmatec.model;
 
+import org.mindrot.jbcrypt.BCrypt;
+
 public class Usuario {
     private int idUsuario;
     private String nombre;
     private String rol; // "Administrador" o "Despachador"
-    private String credencial;
+    private String credencial; // Almacena el hash BCrypt
 
     public Usuario() {}
 
@@ -16,7 +18,15 @@ public class Usuario {
     }
 
     public boolean iniciarSesion(String credencialIngresada) {
-        return this.credencial != null && this.credencial.equals(credencialIngresada);
+        if (credencialIngresada == null || credencialIngresada.isBlank()
+                || this.credencial == null || this.credencial.isBlank()) {
+            return false;
+        }
+        try {
+            return BCrypt.checkpw(credencialIngresada, this.credencial);
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
 
     public boolean esAdministrador() {

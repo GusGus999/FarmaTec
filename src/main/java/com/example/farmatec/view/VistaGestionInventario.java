@@ -16,7 +16,6 @@ import javafx.stage.Stage;
 import java.util.List;
 
 public class VistaGestionInventario {
-
     @FXML private Label lblNombreUsuario;
     @FXML private TextField txtBuscador;
     @FXML private Label lblContador;
