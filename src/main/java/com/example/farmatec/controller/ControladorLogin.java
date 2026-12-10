@@ -6,14 +6,16 @@ import com.example.farmatec.service.ServicioAutenticacion;
 import java.util.List;
 
 public class ControladorLogin {
-    ServicioAutenticacion Auth = new ServicioAutenticacion();
+    /**
+     ServicioAutenticacion Auth = new ServicioAutenticacion();
     public ControladorLogin() {
         if (Auth.registrarUsuario("Gustavo", "Administrador", "gusgus")) {
             System.out.println("ok");
         }
     }
+     **/
 
-    public static final String USUARIO_POR_DEFECTO = "Jose Samuel Irineo";
+    public static final String USUARIO_POR_DEFECTO = "Gustavo";
 
     private static final List<String> USUARIOS = List.of(
             "Gustavo",

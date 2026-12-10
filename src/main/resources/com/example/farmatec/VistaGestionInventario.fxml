@@ -100,7 +100,7 @@
                 <Region VBox.vgrow="ALWAYS" />
 
                 <VBox alignment="CENTER" spacing="10.0">
-                    <Button fx:id="btnGuardar" maxWidth="Infinity" onAction="#onGuardarClick" prefHeight="36.0" styleClass="btn-success" text="✓ Actualizar Producto" />
+                    <Button fx:id="btnGuardar" maxWidth="Infinity" onAction="#onGuardarClick" prefHeight="36.0" styleClass="btn-success" text="Actualizar Producto" />
                     <Button fx:id="btnCancelar" maxWidth="Infinity" onAction="#onCancelarClick" prefHeight="30.0" styleClass="btn-danger" text="Cancelar Modificación" />
                     <Label fx:id="lblMensaje" styleClass="status-message" wrapText="true" />
                 </VBox>

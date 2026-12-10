@@ -104,9 +104,6 @@ public class VistaPuntoVenta {
         if (inputCodigo.isEmpty()) return;
 
         Lote lote = controladorVentas.procesarLecturaVenta(inputCodigo);
-        if (lote == null) {
-            lote = controladorVentas.consultarUbicacionYSugerirFEFO(inputCodigo);
-        }
 
         if (lote == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Sin existencias",

@@ -12,8 +12,7 @@ public class AlgoritmoFEFO {
         if (lotes == null || lotes.isEmpty()) {
             return null;
         }
-        return lotes.stream()
-                .filter(validador::validarVigenciaLote)
+        return lotes.stream().filter(validador::validarVigenciaLote)
                 .min(Comparator.comparing(Lote::getFechaCaducidad))
                 .orElse(null);
     }

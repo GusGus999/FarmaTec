@@ -11,11 +11,11 @@
 .root {
     -fx-font-family: "Segoe UI", system-ui, sans-serif;
 
-    /* Variables de Color de Marca */
+    /* COlores: -color-ocre: #D4A017;*/
     -color-oscuro: #322938;
     -color-salvia: #89A194;
     -color-crema-oliva: #CFC89A;
-    -color-ocre: #D4A017;
+    -color-ocre: #89A194;
     -color-terracota: #A14016;
 
     /* Superficies y Neutros */
@@ -29,9 +29,6 @@
     -color-readonly-txt: #666666;
 }
 
-/* --------------------------------------------------------------------------
-   Contenedores Base
-   -------------------------------------------------------------------------- */
 .app-root {
     -fx-background-color: -color-fondo-app;
 }
@@ -44,9 +41,6 @@
     -fx-padding: 16 24 20 24;
 }
 
-/* --------------------------------------------------------------------------
-   Barra de Navegación Superior (Navbar)
-   -------------------------------------------------------------------------- */
 .navbar {
     -fx-background-color: -color-oscuro;
     -fx-padding: 12 24;
@@ -90,9 +84,7 @@
     -fx-font-size: 12px;
 }
 
-/* --------------------------------------------------------------------------
-   Banners de Promociones y Alertas Críticas
-   -------------------------------------------------------------------------- */
+/* Banners de Promociones y Alertas Críticas */
 .promo-banner {
     -fx-background-color: -color-ocre;
     -fx-padding: 8 24;
@@ -133,9 +125,6 @@
     -fx-font-size: 12px;
 }
 
-/* --------------------------------------------------------------------------
-   Tarjetas y Paneles (Cards & Toolbars)
-   -------------------------------------------------------------------------- */
 .toolbar-olive {
     -fx-background-color: -color-crema-oliva;
     -fx-padding: 12 16;
@@ -203,9 +192,6 @@
     -fx-background-radius: 8;
 }
 
-/* --------------------------------------------------------------------------
-   Tipografía y Etiquetas (Labels & Badges)
-   -------------------------------------------------------------------------- */
 .section-title {
     -fx-font-size: 15px;
     -fx-font-weight: bold;
@@ -326,9 +312,7 @@
     -fx-font-weight: bold;
 }
 
-/* --------------------------------------------------------------------------
-   Botones (Con estados :hover y :pressed)
-   -------------------------------------------------------------------------- */
+/*  Botones (Con estados :hover y :pressed */
 .btn-primary {
     -fx-background-color: -color-oscuro;
     -fx-text-fill: -color-blanco;
@@ -446,9 +430,7 @@
     -fx-background-color: -color-fondo-app;
 }
 
-/* --------------------------------------------------------------------------
-   Campos de Entrada (TextField, DatePicker)
-   -------------------------------------------------------------------------- */
+/* TextField, DatePicke*/
 .input-field {
     -fx-background-color: -color-blanco;
     -fx-border-color: -color-borde-suave;
@@ -486,9 +468,7 @@
     -fx-background-radius: 6;
 }
 
-/* --------------------------------------------------------------------------
-   Personalización de Tablas (TableView) con la Paleta FarmaTec
-   -------------------------------------------------------------------------- */
+/* TableView */
 .table-view {
     -fx-background-color: -color-blanco;
     -fx-border-color: -color-borde-suave;

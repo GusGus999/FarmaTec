@@ -6,11 +6,8 @@ import com.example.farmatec.repository.UsuarioRepository;
 import org.mindrot.jbcrypt.BCrypt;
 
 public class ServicioAutenticacion {
-
     private static final int BCRYPT_LOG_ROUNDS = 12;
-
     private static Sesion sesionActual;
-
     private final UsuarioRepository usuarioRepository = new UsuarioRepository();
 
     public String encriptarPassword(String passwordPlana) {
@@ -21,8 +18,7 @@ public class ServicioAutenticacion {
     }
 
     public boolean verificarPassword(String credencialPlana, String hashAlmacenado) {
-        if (credencialPlana == null || credencialPlana.isBlank()
-                || hashAlmacenado == null || hashAlmacenado.isBlank()) {
+        if (credencialPlana == null || credencialPlana.isBlank() || hashAlmacenado == null || hashAlmacenado.isBlank()) {
             return false;
         }
         try {
