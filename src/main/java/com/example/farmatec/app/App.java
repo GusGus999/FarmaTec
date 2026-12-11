@@ -1,6 +1,5 @@
 package com.example.farmatec.app;
 
-import com.example.farmatec.service.ServicioAutenticacion;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;

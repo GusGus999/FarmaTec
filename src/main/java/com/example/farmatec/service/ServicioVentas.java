@@ -7,6 +7,8 @@ import com.example.farmatec.repository.VentaRepository;
 import java.util.List;
 
 public class ServicioVentas {
+    private static final int MAX_SUGERENCIAS = 10;
+    private static final int MAX_CANDIDATOS = 30;
 
     private final LoteRepository loteRepo = new LoteRepository();
     private final MedicamentoRepository medRepo = new MedicamentoRepository();
@@ -32,8 +34,15 @@ public class ServicioVentas {
     public Lote procesarLecturaPorCodigo(String codigoBarras) {
         Medicamento med = medRepo.obtenerPorCodigo(codigoBarras);
         if (med == null) return null;
+        return resolverLoteParaVenta(med.getIdMedicamento());
+    }
 
-        List<Lote> lotes = loteRepo.obtenerDisponiblesPorMedicamento(med.getIdMedicamento());
+    public Lote procesarSeleccionMedicamento(int idMedicamento) {
+        return resolverLoteParaVenta(idMedicamento);
+    }
+
+    private Lote resolverLoteParaVenta(int idMedicamento) {
+        List<Lote> lotes = loteRepo.obtenerDisponiblesPorMedicamento(idMedicamento);
         Lote loteFEFO = algoritmoFEFO.ordenarPorCaducidad(lotes);
 
         if (loteFEFO == null && !lotes.isEmpty()) {
@@ -51,6 +60,14 @@ public class ServicioVentas {
         venta.setDetalles(detalles);
         venta.calcularTotal();
         return ventaRepo.guardar(venta, detalles);
+    }
+
+    public List<Medicamento> buscarSugerencias(String texto) {
+        if (texto == null || texto.isBlank()) return List.of();
+        return medRepo.buscarPorNombreOMarca(texto.trim(), MAX_CANDIDATOS).stream()
+                .filter(m -> !loteRepo.obtenerDisponiblesPorMedicamento(m.getIdMedicamento()).isEmpty())
+                .limit(MAX_SUGERENCIAS)
+                .toList();
     }
 
     public List<Descuento> obtenerPromocionesActivas() {

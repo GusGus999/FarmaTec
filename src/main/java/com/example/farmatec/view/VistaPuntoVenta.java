@@ -5,27 +5,40 @@ import com.example.farmatec.controller.ControladorVentas;
 import com.example.farmatec.model.Descuento;
 import com.example.farmatec.model.DetalleVenta;
 import com.example.farmatec.model.Lote;
+import com.example.farmatec.model.Medicamento;
 import com.example.farmatec.model.Venta;
 
+import javafx.animation.PauseTransition;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Bounds;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
+import javafx.stage.Popup;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class VistaPuntoVenta {
+    private static final int MAX_SUGERENCIAS_VISIBLES = 8;
+    private static final double ALTO_FILA_SUGERENCIA = 28;
+
     public String inputCodigo;
 
     @FXML private Label lblCajero;
@@ -54,6 +67,11 @@ public class VistaPuntoVenta {
     private List<Descuento> promocionesActivas = new ArrayList<>();
     private Lote loteRechazadoActual;
 
+    private final Popup popupSugerencias = new Popup();
+    private final ListView<Medicamento> listaSugerencias = new ListView<>();
+    private final PauseTransition retardoBusqueda = new PauseTransition(Duration.millis(120));
+    private boolean limpiandoBusqueda = false;
+
     @FXML
     public void initialize() {
         String nombreCajero = controladorVentas.obtenerNombreCajeroActual();
@@ -72,6 +90,132 @@ public class VistaPuntoVenta {
 
         promocionesActivas = controladorVentas.obtenerPromocionesActivas();
         mostrarRecordatorioPromociones(promocionesActivas);
+
+        configurarAutocompletado();
+    }
+
+    private void configurarAutocompletado() {
+        listaSugerencias.setFixedCellSize(ALTO_FILA_SUGERENCIA);
+        listaSugerencias.setFocusTraversable(false);
+        listaSugerencias.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(Medicamento m, boolean vacio) {
+                super.updateItem(m, vacio);
+                if (vacio || m == null) {
+                    setText(null);
+                    return;
+                }
+                setText(Stream.of(m.getNombre(), m.getConcentracion(), m.getMarca(), m.getPresentacion())
+                        .filter(s -> s != null && !s.isBlank())
+                        .map(String::trim)
+                        .collect(Collectors.joining("  ·  ")));
+            }
+        });
+
+        popupSugerencias.getContent().add(listaSugerencias);
+        popupSugerencias.setAutoHide(true);
+        popupSugerencias.setConsumeAutoHidingEvents(false);
+
+        Runnable seleccionar = () -> {
+            Medicamento elegido = listaSugerencias.getSelectionModel().getSelectedItem();
+            if (elegido == null) return;
+
+            popupSugerencias.hide();
+            limpiandoBusqueda = true;
+            txtCodigoONombre.clear();
+            limpiandoBusqueda = false;
+            txtCodigoONombre.requestFocus();
+
+            agregarSugerenciaSeleccionada(elegido);
+        };
+        listaSugerencias.setOnMouseClicked(e -> seleccionar.run());
+
+        txtCodigoONombre.textProperty().addListener((obs, anterior, texto) -> {
+            if (limpiandoBusqueda) return;
+
+            retardoBusqueda.setOnFinished(e -> {
+                if (texto == null || texto.isBlank() || txtCodigoONombre.getScene() == null) {
+                    popupSugerencias.hide();
+                    return;
+                }
+                List<Medicamento> resultados = controladorVentas.buscarSugerencias(texto);
+                if (resultados.isEmpty()) {
+                    popupSugerencias.hide();
+                    return;
+                }
+
+                listaSugerencias.getItems().setAll(resultados);
+                listaSugerencias.getSelectionModel().clearSelection();
+                listaSugerencias.setPrefWidth(Math.max(txtCodigoONombre.getWidth(), 320));
+                listaSugerencias.setPrefHeight(Math.min(resultados.size(), MAX_SUGERENCIAS_VISIBLES) * ALTO_FILA_SUGERENCIA + 2);
+
+                if (!popupSugerencias.isShowing()) {
+                    Bounds b = txtCodigoONombre.localToScreen(txtCodigoONombre.getBoundsInLocal());
+                    popupSugerencias.show(txtCodigoONombre, b.getMinX(), b.getMaxY());
+                }
+            });
+            retardoBusqueda.playFromStart();
+        });
+
+        txtCodigoONombre.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (!popupSugerencias.isShowing()) return;
+
+            int indice = listaSugerencias.getSelectionModel().getSelectedIndex();
+            int total = listaSugerencias.getItems().size();
+
+            switch (e.getCode()) {
+                case DOWN -> {
+                    int destino = Math.min(indice + 1, total - 1);
+                    listaSugerencias.getSelectionModel().select(destino);
+                    listaSugerencias.scrollTo(destino);
+                    e.consume();
+                }
+                case UP -> {
+                    int destino = Math.max(indice - 1, 0);
+                    listaSugerencias.getSelectionModel().select(destino);
+                    listaSugerencias.scrollTo(destino);
+                    e.consume();
+                }
+                case ENTER -> {
+                    if (indice >= 0) {
+                        seleccionar.run();
+                        e.consume();
+                    } else {
+                        popupSugerencias.hide();
+                    }
+                }
+                case ESCAPE -> {
+                    popupSugerencias.hide();
+                    e.consume();
+                }
+                default -> { }
+            }
+        });
+
+        txtCodigoONombre.focusedProperty().addListener((obs, antes, ahora) -> {
+            if (!ahora) popupSugerencias.hide();
+        });
+    }
+
+    private void agregarSugerenciaSeleccionada(Medicamento med) {
+        Lote lote = controladorVentas.procesarSeleccionMedicamento(med);
+        if (lote == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Sin existencias",
+                    "El medicamento " + med.getNombre() + " no tiene stock disponible.");
+            return;
+        }
+        procesarLoteParaCarrito(lote);
+    }
+
+    private void procesarLoteParaCarrito(Lote lote) {
+        if (!controladorVentas.esLoteAptoParaVenta(lote)) {
+            this.loteRechazadoActual = lote;
+            mostrarAlertaRestrictiva();
+            return;
+        }
+        cerrarAlertaCaducado();
+        mostrarLoteSugerido(lote);
+        agregarLoteAlCarrito(lote);
     }
 
     public void buscarUbicacionPorNombre(String nombre) {
@@ -96,14 +240,15 @@ public class VistaPuntoVenta {
         }
     }
 
-
-
     @FXML
     public void capturarCodigoBarras() {
         this.inputCodigo = txtCodigoONombre.getText() == null ? "" : txtCodigoONombre.getText().trim();
         if (inputCodigo.isEmpty()) return;
 
         Lote lote = controladorVentas.procesarLecturaVenta(inputCodigo);
+        if (lote == null) {
+            lote = controladorVentas.consultarUbicacionYSugerirFEFO(inputCodigo);
+        }
 
         if (lote == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Sin existencias",
@@ -111,16 +256,7 @@ public class VistaPuntoVenta {
             return;
         }
 
-        if (!controladorVentas.esLoteAptoParaVenta(lote)) {
-            this.loteRechazadoActual = lote;
-            mostrarAlertaRestrictiva();
-            txtCodigoONombre.clear();
-            return;
-        }
-
-        cerrarAlertaCaducado();
-        mostrarLoteSugerido(lote);
-        agregarLoteAlCarrito(lote);
+        procesarLoteParaCarrito(lote);
         txtCodigoONombre.clear();
     }
 
