@@ -1,12 +1,12 @@
-package com.example.farmatec.view;
+package com.example.farmatec.vista;
 
 import com.example.farmatec.app.App;
-import com.example.farmatec.controller.ControladorVentas;
-import com.example.farmatec.model.Descuento;
-import com.example.farmatec.model.DetalleVenta;
-import com.example.farmatec.model.Lote;
-import com.example.farmatec.model.Medicamento;
-import com.example.farmatec.model.Venta;
+import com.example.farmatec.controlador.ControladorVentas;
+import com.example.farmatec.modelo.Descuento;
+import com.example.farmatec.modelo.DetalleVenta;
+import com.example.farmatec.modelo.Lote;
+import com.example.farmatec.modelo.Medicamento;
+import com.example.farmatec.modelo.Venta;
 
 import javafx.animation.PauseTransition;
 import javafx.beans.property.SimpleStringProperty;

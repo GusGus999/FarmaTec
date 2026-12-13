@@ -1,4 +1,4 @@
-package com.example.farmatec.model;
+package com.example.farmatec.modelo;
 
 public class Medicamento {
     private int idMedicamento;

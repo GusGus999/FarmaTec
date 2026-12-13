@@ -1,7 +1,8 @@
 package com.example.farmatec.repository;
 
-import com.example.farmatec.model.DetalleVenta;
-import com.example.farmatec.model.Venta;
+import com.example.farmatec.configuracion.ConexionBD;
+import com.example.farmatec.modelo.DetalleVenta;
+import com.example.farmatec.modelo.Venta;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.List;

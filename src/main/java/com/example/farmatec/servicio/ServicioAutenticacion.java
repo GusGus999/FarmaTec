@@ -1,7 +1,7 @@
-package com.example.farmatec.service;
+package com.example.farmatec.servicio;
 
-import com.example.farmatec.model.Sesion;
-import com.example.farmatec.model.Usuario;
+import com.example.farmatec.modelo.Sesion;
+import com.example.farmatec.modelo.Usuario;
 import com.example.farmatec.repository.UsuarioRepository;
 import org.mindrot.jbcrypt.BCrypt;
 

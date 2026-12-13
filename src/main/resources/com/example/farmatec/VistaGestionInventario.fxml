@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane prefHeight="710.0" prefWidth="1180.0" styleClass="app-root" stylesheets="@/com/example/farmatec/style/Style.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.farmatec.view.VistaGestionInventario">
+<BorderPane prefHeight="710.0" prefWidth="1180.0" styleClass="app-root" stylesheets="@/com/example/farmatec/style/Style.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.farmatec.vista.VistaGestionInventario">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="navbar">

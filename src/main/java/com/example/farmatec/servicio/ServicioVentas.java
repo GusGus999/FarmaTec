@@ -1,6 +1,6 @@
-package com.example.farmatec.service;
+package com.example.farmatec.servicio;
 
-import com.example.farmatec.model.*;
+import com.example.farmatec.modelo.*;
 import com.example.farmatec.repository.LoteRepository;
 import com.example.farmatec.repository.MedicamentoRepository;
 import com.example.farmatec.repository.VentaRepository;

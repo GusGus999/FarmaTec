@@ -1,7 +1,7 @@
-package com.example.farmatec.view;
+package com.example.farmatec.vista;
 
 import com.example.farmatec.app.App;
-import com.example.farmatec.controller.ControladorLogin;
+import com.example.farmatec.controlador.ControladorLogin;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;

@@ -4,7 +4,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<HBox prefHeight="540.0" prefWidth="900.0" styleClass="login-root" stylesheets="@/com/example/farmatec/style/LoginStyle.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.farmatec.view.VistaLogin">
+<HBox prefHeight="540.0" prefWidth="900.0" styleClass="login-root" stylesheets="@/com/example/farmatec/style/LoginStyle.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.farmatec.vista.VistaLogin">
 
     <VBox prefWidth="400.0" spacing="20.0" styleClass="login-brand-panel">
         <HBox alignment="CENTER_LEFT" spacing="14.0">

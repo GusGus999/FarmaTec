@@ -1,7 +1,7 @@
-package com.example.farmatec.controller;
+package com.example.farmatec.controlador;
 
-import com.example.farmatec.model.Sesion;
-import com.example.farmatec.service.ServicioAutenticacion;
+import com.example.farmatec.modelo.Sesion;
+import com.example.farmatec.servicio.ServicioAutenticacion;
 
 import java.util.List;
 

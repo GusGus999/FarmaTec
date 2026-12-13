@@ -1,6 +1,6 @@
-package com.example.farmatec.service;
+package com.example.farmatec.servicio;
 
-import com.example.farmatec.model.Lote;
+import com.example.farmatec.modelo.Lote;
 import java.time.LocalDate;
 
 public class ValidadorCaducidad {

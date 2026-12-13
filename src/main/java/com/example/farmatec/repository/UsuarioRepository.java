@@ -1,7 +1,8 @@
 package com.example.farmatec.repository;
 
-import com.example.farmatec.model.Sesion;
-import com.example.farmatec.model.Usuario;
+import com.example.farmatec.configuracion.ConexionBD;
+import com.example.farmatec.modelo.Sesion;
+import com.example.farmatec.modelo.Usuario;
 
 import java.sql.*;
 import java.time.LocalDateTime;

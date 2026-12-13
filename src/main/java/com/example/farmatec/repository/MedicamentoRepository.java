@@ -1,6 +1,7 @@
 package com.example.farmatec.repository;
 
-import com.example.farmatec.model.Medicamento;
+import com.example.farmatec.configuracion.ConexionBD;
+import com.example.farmatec.modelo.Medicamento;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
