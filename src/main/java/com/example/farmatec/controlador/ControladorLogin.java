@@ -22,7 +22,8 @@ public class ControladorLogin {
             "Francisco Clemente Hernandez",
             "Jose Samuel Irineo",
             "Perla Rubi Acosta",
-            "Leticia Velazquez"
+            "Leticia Velazquez",
+            "sami"
     );
 
     private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
