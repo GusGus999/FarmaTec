@@ -20,6 +20,9 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.text.Text;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -53,8 +56,12 @@ public class VistaPuntoVenta {
     @FXML private TableColumn<DetalleVenta, String> colPrecioUnit;
     @FXML private TableColumn<DetalleVenta, String> colSubtotal;
     @FXML private TableColumn<DetalleVenta, Void> colAcciones;
+    @FXML private TableColumn<DetalleVenta, Void> colEliminar;
 
     @FXML private Label lblTotal;
+    @FXML private Text txtTotalOriginal;
+    @FXML private Label lblAhorroDescuento;
+
     @FXML private TextField txtEfectivo;
     @FXML private Label lblCambio;
 
@@ -75,14 +82,48 @@ public class VistaPuntoVenta {
             lblCajero.setText(nombreCajero);
         }
 
+        // Fija el alto uniforme de todas las filas para evitar que los botones se bajen
+        tblCarrito.setFixedCellSize(42);
+
         colMedicamento.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreMedicamento()));
         colLote.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNumeroLote()));
         colCantidad.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getCantidad())));
+
         colPrecioUnit.setCellValueFactory(c -> new SimpleStringProperty(String.format("$%.2f", c.getValue().getPrecioUnitario())));
+        colPrecioUnit.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getIndex() < 0 || getIndex() >= getTableView().getItems().size()) {
+                    setText(null);
+                    setGraphic(null);
+                    return;
+                }
+                DetalleVenta d = getTableView().getItems().get(getIndex());
+                if (d.getPorcentajeDescuento() > 0) {
+                    Label lblFinal = new Label(String.format("$%.2f", d.getPrecioUnitario()));
+                    lblFinal.setStyle("-fx-font-weight: bold; -fx-text-fill: #A14016;");
+
+                    Text txtOrig = new Text(String.format("$%.2f", d.getPrecioOriginal()));
+                    txtOrig.setStrikethrough(true);
+                    txtOrig.setStyle("-fx-fill: #7F8C8D; -fx-font-size: 11px;");
+
+                    HBox box = new HBox(5, lblFinal, txtOrig);
+                    box.setAlignment(Pos.CENTER_LEFT);
+                    setText(null);
+                    setGraphic(box);
+                } else {
+                    setGraphic(null);
+                    setText(String.format("$%.2f", d.getPrecioUnitario()));
+                }
+            }
+        });
+
         colSubtotal.setCellValueFactory(c -> new SimpleStringProperty(String.format("$%.2f", c.getValue().getSubtotal())));
 
         tblCarrito.setItems(carrito);
         configurarColAcciones();
+        configurarColEliminar();
         txtEfectivo.textProperty().addListener((obs, ant, act) -> calcularCambio());
 
         promocionesActivas = controladorVentas.obtenerPromocionesActivas();
@@ -93,8 +134,6 @@ public class VistaPuntoVenta {
 
     /**
      * Configura la columna de acciones con los botones [-] y [+].
-     * Cada botón opera sobre la fila correspondiente usando el idLote (no idMedicamento)
-     * para respetar que un mismo medicamento puede estar en varios lotes.
      */
     private void configurarColAcciones() {
         colAcciones.setCellFactory(col -> new TableCell<DetalleVenta, Void>() {
@@ -120,7 +159,6 @@ public class VistaPuntoVenta {
                 });
             }
 
-            /** Obtiene el DetalleVenta asociado a la celda actual de forma segura. */
             private DetalleVenta detalleDeFilaActual() {
                 int idx = getIndex();
                 if (idx < 0 || idx >= getTableView().getItems().size()) return null;
@@ -136,7 +174,6 @@ public class VistaPuntoVenta {
                 }
                 DetalleVenta d = detalleDeFilaActual();
                 if (d != null) {
-                    // Deshabilita el [+] si ya se alcanzó el stock del lote
                     btnMas.setDisable(d.getCantidad() >= d.getStockMaximoLote());
                 }
                 setGraphic(contenedor);
@@ -145,9 +182,51 @@ public class VistaPuntoVenta {
     }
 
     /**
-     * Incrementa en 1 la cantidad del detalle. Valida contra el stock máximo del lote.
-     * Es independiente por fila, por lo que respeta múltiples lotes del mismo medicamento.
+     * Configura la columna final con un icono de bote de basura rojo por cada fila.
+     * Solo aparece en filas que tienen un producto; si se elimina, desaparece.
      */
+    private void configurarColEliminar() {
+        colEliminar.setCellFactory(col -> new TableCell<DetalleVenta, Void>() {
+            private final Button btnEliminar = new Button();
+            private final HBox contenedor = new HBox(btnEliminar);
+
+            {
+                contenedor.setAlignment(Pos.CENTER);
+
+                SVGPath iconoBasura = new SVGPath();
+                iconoBasura.setContent("M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z");
+                iconoBasura.setFill(Color.web("#E53935"));
+                iconoBasura.setScaleX(0.85);
+                iconoBasura.setScaleY(0.85);
+
+                btnEliminar.setGraphic(iconoBasura);
+                btnEliminar.getStyleClass().add("btn-trash-cell");
+                btnEliminar.setTooltip(new Tooltip("Eliminar producto del carrito"));
+                btnEliminar.setFocusTraversable(false);
+
+                btnEliminar.setOnAction(e -> {
+                    int idx = getIndex();
+                    if (idx >= 0 && idx < getTableView().getItems().size()) {
+                        DetalleVenta d = getTableView().getItems().get(idx);
+                        carrito.remove(d);
+                        tblCarrito.refresh();
+                        actualizarTotales();
+                    }
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || getIndex() < 0 || getIndex() >= getTableView().getItems().size()) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(contenedor);
+                }
+            }
+        });
+    }
+
     private void incrementarCantidad(DetalleVenta detalle) {
         if (detalle.getCantidad() + 1 > detalle.getStockMaximoLote()) {
             mostrarAlerta(Alert.AlertType.WARNING, "Stock máximo alcanzado",
@@ -160,10 +239,6 @@ public class VistaPuntoVenta {
         actualizarTotales();
     }
 
-    /**
-     * Decrementa en 1 la cantidad del detalle. Si la cantidad llega a 1,
-     * se elimina la fila completa del carrito (comportamiento pedido).
-     */
     private void decrementarCantidad(DetalleVenta detalle) {
         if (detalle.getCantidad() <= 1) {
             carrito.remove(detalle);
@@ -173,8 +248,6 @@ public class VistaPuntoVenta {
         tblCarrito.refresh();
         actualizarTotales();
     }
-
-
 
     private void configurarAutocompletado() {
         listaSugerencias.setFixedCellSize(ALTO_FILA_SUGERENCIA);
@@ -382,28 +455,34 @@ public class VistaPuntoVenta {
                     return;
                 }
                 item.setCantidad(item.getCantidad() + 1);
-                item.setStockMaximoLote(lote.getCantidad());   // 👈 sincroniza stock
+                item.setStockMaximoLote(lote.getCantidad());
                 tblCarrito.refresh();
                 actualizarTotales();
                 return;
             }
         }
 
-        // 2) Si el lote NO está en el carrito, crear nueva fila
-        double precioFinal = lote.getPrecioVentaBase();
+        // 2) Si el lote NO está en el carrito, crear nueva fila con precio base y descuento (si aplica)
+        double precioBase = lote.getPrecioVentaBase();
+        double precioFinal = precioBase;
+        double pctDescuento = 0.0;
         String etiquetaNombre = lote.getNombreMedicamento();
 
         Optional<Descuento> promo = controladorVentas.obtenerDescuentoLote(
                 lote.getIdLote(), promocionesActivas);
         if (promo.isPresent()) {
-            precioFinal = promo.get().aplicarDescuento(precioFinal);
-            etiquetaNombre += " (-" + (int) promo.get().getPorcentaje() + "%)";
+            pctDescuento = promo.get().getPorcentaje();
+            precioFinal = promo.get().aplicarDescuento(precioBase);
+            etiquetaNombre += " (-" + (int) pctDescuento + "%)";
         }
 
         DetalleVenta nuevo = new DetalleVenta(0, 0, lote.getIdLote(), 1, precioFinal);
         nuevo.setNombreMedicamento(etiquetaNombre);
         nuevo.setNumeroLote(lote.getNumeroLote());
-        nuevo.setStockMaximoLote(lote.getCantidad());          // 👈 clave
+        nuevo.setStockMaximoLote(lote.getCantidad());
+        nuevo.setPrecioOriginal(precioBase);
+        nuevo.setPorcentajeDescuento(pctDescuento);
+
         carrito.add(nuevo);
         actualizarTotales();
     }
@@ -420,6 +499,7 @@ public class VistaPuntoVenta {
         DetalleVenta sel = tblCarrito.getSelectionModel().getSelectedItem();
         if (sel != null) {
             carrito.remove(sel);
+            tblCarrito.refresh();
             actualizarTotales();
         }
     }
@@ -485,7 +565,28 @@ public class VistaPuntoVenta {
     }
 
     private void actualizarTotales() {
-        lblTotal.setText(String.format("$%.2f", calcularTotalCarrito()));
+        double totalFinal = calcularTotalCarrito();
+        double totalOriginal = carrito.stream().mapToDouble(DetalleVenta::getSubtotalOriginal).sum();
+        double ahorro = totalOriginal - totalFinal;
+
+        lblTotal.setText(String.format("$%.2f", totalFinal));
+
+        if (ahorro > 0.009) {
+            txtTotalOriginal.setText(String.format("$%.2f", totalOriginal));
+            txtTotalOriginal.setVisible(true);
+            txtTotalOriginal.setManaged(true);
+
+            int pctAhorro = (int) Math.round((ahorro / totalOriginal) * 100);
+            lblAhorroDescuento.setText(String.format("-%d%%  |  Ahorras $%.2f", pctAhorro, ahorro));
+            lblAhorroDescuento.setVisible(true);
+            lblAhorroDescuento.setManaged(true);
+        } else {
+            txtTotalOriginal.setVisible(false);
+            txtTotalOriginal.setManaged(false);
+            lblAhorroDescuento.setVisible(false);
+            lblAhorroDescuento.setManaged(false);
+        }
+
         calcularCambio();
     }
 
@@ -501,7 +602,7 @@ public class VistaPuntoVenta {
 
     @FXML public void irAInventario() { cambiarVista("/com/example/farmatec/VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
     @FXML public void irACompras() { cambiarVista("/com/example/farmatec/VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710); }
-    //@FXML public void irAAlertas() { cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
+    @FXML public void irAAlertas() { cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
 
     @FXML
     public void cerrarSesion() {

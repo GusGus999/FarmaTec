@@ -1,14 +1,115 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="com.example.farmatec.VistaAlertasPromociones"
-            prefHeight="400.0" prefWidth="600.0">
+<BorderPane prefHeight="710.0" prefWidth="1140.0" styleClass="app-root" stylesheets="@/com/example/farmatec/style/Style.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.farmatec.vista.VistaAlertasPromociones">
 
-</AnchorPane>
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="navbar">
+            <Label styleClass="navbar-brand" text="FarmaTec" />
+            <Label styleClass="navbar-divider" text="|" />
+
+            <Button onAction="#irAVentas" styleClass="nav-btn" text="Punto de Venta" />
+            <Button onAction="#irAInventario" styleClass="nav-btn" text="Inventario" />
+            <Button onAction="#irACompras" styleClass="nav-btn" text="Recepción Compras" />
+            <Button styleClass="nav-btn-active" text="Alertas y Promociones" />
+
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="lblNombreUsuario" styleClass="navbar-user" text="Usuario" />
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="14.0" styleClass="content-wrapper">
+            <!-- Barra superior de resumen -->
+            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="toolbar-olive">
+                <Label styleClass="toolbar-label-lg" text="Semáforo de Caducidades y Remates FEFO" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblContadorAlertas" styleClass="badge-dark" text="0 Lotes en Alerta" />
+            </HBox>
+
+            <!-- Cuerpo principal dividido: Tabla Semaforizada (Izquierda) + Panel de Acción (Derecha) -->
+            <HBox spacing="16.0" VBox.vgrow="ALWAYS">
+                <!-- Columna Izquierda: Lotes Semaforizados + Promociones Activas -->
+                <VBox spacing="12.0" HBox.hgrow="ALWAYS">
+                    <VBox spacing="6.0" VBox.vgrow="ALWAYS">
+                        <Label styleClass="section-title-sm" text="Lotes con Stock (Ordenados por Caducidad FEFO):" />
+                        <TableView fx:id="tablaLotesSemaforo" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colCodigo" prefWidth="55.0" text="ID Lote" />
+                                <TableColumn fx:id="colMedicamento" prefWidth="240.0" text="Medicamento" />
+                                <TableColumn fx:id="colLote" prefWidth="105.0" text="No. Lote" />
+                                <TableColumn fx:id="colCaducidad" prefWidth="73.0" text="Caducidad" />
+                                <TableColumn fx:id="colDiasRestantes" prefWidth="127.0" text="Días Rest." />
+                                <TableColumn fx:id="colStock" prefWidth="50.0" text="Stock" />
+                                <TableColumn fx:id="colEstadoSemaforo" prefWidth="160.0" text="Semáforo" />
+                            </columns>
+                        </TableView>
+                    </VBox>
+
+                    <VBox prefHeight="185.0" spacing="6.0">
+                        <Label styleClass="section-title-sm" text="Promociones Vigentes en Punto de Venta:" />
+                        <TableView fx:id="tablaPromociones" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colPromoDescripcion" prefWidth="360.0" text="Lote y Descuento Aplicado" />
+                                <TableColumn fx:id="colPromoTipo" prefWidth="150.0" text="Categoría" />
+                                <TableColumn fx:id="colPromoInicio" prefWidth="135.0" text="Inicio" />
+                                <TableColumn fx:id="colPromoFin" prefWidth="135.0" text="Fin" />
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </VBox>
+
+                <!-- Columna Derecha: Gestión de Promoción / Baja por Merma -->
+                <VBox prefWidth="320.0" spacing="14.0">
+                    <!-- Tarjeta 1: Aplicar Promoción -->
+                    <VBox spacing="10.0" styleClass="card-border-sage">
+                        <Label styleClass="section-title" text="1. Aplicar Descuento " />
+                        <Label fx:id="lblLoteSeleccionado" styleClass="info-hint-olive" text="Seleccione un lote de la tabla..." wrapText="true" />
+                        <Label fx:id="lblDescuentoSugerido" styleClass="badge-sage" text="Sugerencia sistema: —" />
+
+                        <GridPane hgap="8.0" vgap="10.0">
+                            <columnConstraints>
+                                <ColumnConstraints prefWidth="115.0" />
+                                <ColumnConstraints hgrow="ALWAYS" />
+                            </columnConstraints>
+                            <rowConstraints>
+                                <RowConstraints /><RowConstraints /><RowConstraints />
+                            </rowConstraints>
+
+                            <Label styleClass="field-label-bold" text="Descuento (%):" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                            <TextField fx:id="txtPorcentajeDescuento" promptText="Ej. 20" styleClass="input-field" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                            <Label styleClass="field-label-bold" text="Fecha Inicio:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                            <DatePicker fx:id="dpFechaInicio" maxWidth="1.7976931348623157E308" styleClass="input-field" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                            <Label styleClass="field-label-bold" text="Fecha Fin:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                            <DatePicker fx:id="dpFechaFin" maxWidth="1.7976931348623157E308" styleClass="input-field" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        </GridPane>
+
+                        <HBox alignment="CENTER_RIGHT" spacing="8.0">
+                            <Button onAction="#limpiarFormulario" styleClass="btn-primary" text="Limpiar" />
+                            <Button fx:id="btnAplicarPromocion" onAction="#onAplicarPromocionClick" styleClass="btn-success" text="Aplicar Promoción" />
+                        </HBox>
+                    </VBox>
+
+                    <!-- Tarjeta 2: Baja por Merma (Lotes Caducados) -->
+                    <VBox spacing="10.0" styleClass="card-border-olive">
+                        <Label styleClass="section-title" text="2. Baja por Merma / Caducidad" />
+                        <Label styleClass="field-label" text="Para lotes vencidos (0 días o menos) o dañados que deben retirarse de anaquel." wrapText="true" />
+
+                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                            <Label styleClass="field-label-bold" text="Cant. Retirada:" />
+                            <TextField fx:id="txtCantidadMerma" prefWidth="110.0" promptText="Unidades" styleClass="input-field" />
+                        </HBox>
+
+                        <HBox alignment="CENTER_RIGHT">
+                            <Button fx:id="btnRegistrarMerma" onAction="#onRegistrarMermaClick" styleClass="btn-danger" text="Registrar Baja por Merma" />
+                        </HBox>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

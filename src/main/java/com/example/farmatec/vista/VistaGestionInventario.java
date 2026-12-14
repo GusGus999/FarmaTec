@@ -238,10 +238,11 @@ public class VistaGestionInventario {
         cambiarVista("/com/example/farmatec/VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710);
     }
 
-    /**@FXML
+    @FXML
     public void irAAlertas() {
-        cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710);
-    }**/
+        cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Promociones", 1140, 710);
+    }
+
 
     private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
         try {

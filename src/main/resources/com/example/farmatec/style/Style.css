@@ -544,3 +544,39 @@
     -fx-background-color: #bdc3c7;
     -fx-opacity: 0.6;
 }
+
+
+/* Precio original tachado y etiqueta de descuento en Resumen de Cobro */
+.total-original-strikethrough {
+    -fx-fill: #B8B0BE;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.badge-descuento-resumen {
+    -fx-background-color: rgba(204, 136, 58, 0.25);
+    -fx-text-fill: #F5B041;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-padding: 3 10;
+    -fx-background-radius: 6;
+}
+
+/* Botón icono bote de basura */
+.btn-trash-icon {
+    -fx-background-color: #FDEDEC;
+    -fx-border-color: #F5B7B1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 6 10;
+    -fx-cursor: hand;
+}
+
+.btn-trash-icon:hover {
+    -fx-background-color: #FADBD8;
+    -fx-border-color: #E53935;
+}
+
+.btn-trash-icon:pressed {
+    -fx-background-color: #F5B7B1;
+}

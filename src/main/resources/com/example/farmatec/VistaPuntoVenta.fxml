@@ -2,6 +2,7 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
 
 <BorderPane prefHeight="710.0" prefWidth="1140.0" styleClass="app-root" stylesheets="@/com/example/farmatec/style/Style.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.farmatec.vista.VistaPuntoVenta">
 
@@ -14,8 +15,7 @@
                 <Button styleClass="nav-btn-active" text="Punto de Venta" />
                 <Button onAction="#irAInventario" styleClass="nav-btn" text="Inventario" />
                 <Button onAction="#irACompras" styleClass="nav-btn" text="Recepción Compras" />
-                <!-- Agregar al botón cuando se realice lo de promociones: onAction="#irAAlertas" -->
-                <Button styleClass="nav-btn" text="Alertas y Promociones" />
+                <Button onAction="#irAAlertas" styleClass="nav-btn" text="Alertas y Promociones" />
 
                 <Region HBox.hgrow="ALWAYS" />
                 <Label fx:id="lblCajero" styleClass="navbar-user" text="Caja Activa" />
@@ -28,6 +28,7 @@
             </HBox>
         </VBox>
     </top>
+
 
     <center>
         <VBox spacing="14.0" styleClass="content-wrapper-compact">
@@ -62,27 +63,31 @@
                 <VBox prefHeight="442.0" prefWidth="739.0" spacing="8.0" styleClass="card-rounded-lg" HBox.hgrow="ALWAYS">
                     <HBox alignment="CENTER_LEFT">
                         <Label prefHeight="21.0" prefWidth="260.0" styleClass="section-title" text="Detalle de Venta - Carrito" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Button onAction="#quitarItemSeleccionado" styleClass="btn-danger-outline" text="Quitar seleccionado" />
                     </HBox>
+
                     <TableView fx:id="tblCarrito" prefHeight="374.0" prefWidth="676.0" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colMedicamento" prefWidth="200.0" text="Medicamento" />
-                            <TableColumn fx:id="colLote" prefWidth="110.0" text="Lote" />
-                            <TableColumn fx:id="colCantidad" prefWidth="55.0" text="Cantidad" />
-                            <TableColumn fx:id="colAcciones" prefWidth="80.0" sortable="false" text="Acciones" />
-                            <TableColumn fx:id="colPrecioUnit" prefWidth="100.0" text="Precio Unit." />
-                            <TableColumn fx:id="colSubtotal" prefWidth="100.0" text="Subtotal" />
+                            <TableColumn fx:id="colMedicamento" prefWidth="184.0" text="Medicamento" />
+                            <TableColumn fx:id="colLote" prefWidth="116.0" text="Lote" />
+                            <TableColumn fx:id="colCantidad" prefWidth="62.0" text="Cant." />
+                            <TableColumn fx:id="colAcciones" prefWidth="82.0" sortable="false" text="Acciones" />
+                            <TableColumn fx:id="colPrecioUnit" prefWidth="120.0" text="Precio Unit." />
+                            <TableColumn fx:id="colSubtotal" prefWidth="78.0" text="Subtotal" />
+                            <TableColumn fx:id="colEliminar" prefWidth="55.0" resizable="false" sortable="false" text="" />
                         </columns>
                     </TableView>
                 </VBox>
 
-                <VBox prefHeight="442.0" prefWidth="383.0" spacing="12.0" styleClass="card-dark">
+                <VBox prefHeight="448.0" prefWidth="340.0" spacing="12.0" styleClass="card-dark">
                     <Label styleClass="section-title-light" text="Resumen de Cobro" />
 
-                    <VBox alignment="CENTER_RIGHT" styleClass="card-dark-summary-box">
+                    <VBox alignment="CENTER_RIGHT" spacing="4.0" styleClass="card-dark-summary-box">
                         <Label styleClass="total-caption" text="TOTAL A PAGAR" />
-                        <Label fx:id="lblTotal" styleClass="total-amount" text="\$0.00" />
+                        <HBox alignment="BASELINE_RIGHT" spacing="10.0">
+                            <Label fx:id="lblTotal" styleClass="total-amount" text="\$0.00" />
+                            <Text fx:id="txtTotalOriginal" managed="false" strikethrough="true" styleClass="total-original-strikethrough" text="\$0.00" visible="false" />
+                        </HBox>
+                        <Label fx:id="lblAhorroDescuento" managed="false" styleClass="badge-descuento-resumen" text="-20% (Ahorras $0.00)" visible="false" />
                     </VBox>
 
                     <Label styleClass="field-label-light" text="Efectivo Recibido ($):" />

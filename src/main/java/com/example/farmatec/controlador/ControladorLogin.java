@@ -15,7 +15,7 @@ public class ControladorLogin {
     }
      **/
 
-    public static final String USUARIO_POR_DEFECTO = "Gustavo";
+    public static final String USUARIO_POR_DEFECTO = "sami";
 
     private static final List<String> USUARIOS = List.of(
             "Gustavo",

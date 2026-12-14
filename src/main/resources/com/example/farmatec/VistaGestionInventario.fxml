@@ -13,12 +13,13 @@
             <Button onAction="#irAVentas" styleClass="nav-btn" text="Punto de Venta" />
             <Button styleClass="nav-btn-active" text="Inventario" />
             <Button onAction="#irACompras" styleClass="nav-btn" text="Recepción Compras" />
-            <Button styleClass="nav-btn" text="Alertas y Remates" />
+            <Button onAction="#irAAlertas" styleClass="nav-btn" text="Alertas y Promociones" />
 
             <Region HBox.hgrow="ALWAYS" />
             <Label fx:id="lblNombreUsuario" styleClass="navbar-user" text="Usuario" />
         </HBox>
     </top>
+
 
     <center>
         <HBox spacing="18.0" styleClass="content-wrapper">

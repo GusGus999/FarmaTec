@@ -6,11 +6,14 @@ public class DetalleVenta {
     private int idLote;
     private int cantidad;
     private double precioUnitario;
-     
+
     private String nombreMedicamento;
     private String numeroLote;
 
-    private int stockMaximoLote; // no persiste
+    private double precioOriginal;
+    private double porcentajeDescuento;
+
+    private int stockMaximoLote;
 
     public DetalleVenta() {}
 
@@ -48,5 +51,15 @@ public class DetalleVenta {
     public void setNumeroLote(String numeroLote) { this.numeroLote = numeroLote; }
 
     public int getStockMaximoLote() { return stockMaximoLote; }
-    public void setStockMaximoLote(int stockMaximoLote) { this.stockMaximoLote = stockMaximoLote;}
+    public void setStockMaximoLote(int stockMaximoLote) { this.stockMaximoLote = stockMaximoLote; }
+
+    public double getPrecioOriginal() { return precioOriginal > 0 ? precioOriginal : precioUnitario; }
+    public void setPrecioOriginal(double precioOriginal) { this.precioOriginal = precioOriginal; }
+
+    public double getPorcentajeDescuento() { return porcentajeDescuento; }
+    public void setPorcentajeDescuento(double porcentajeDescuento) { this.porcentajeDescuento = porcentajeDescuento; }
+
+    public double getSubtotalOriginal() {
+        return cantidad * getPrecioOriginal();
+    }
 }

@@ -6,12 +6,16 @@ import com.example.farmatec.modelo.Sesion;
 import com.example.farmatec.servicio.ServicioAutenticacion;
 import com.example.farmatec.servicio.ServicioInventario;
 
+import com.example.farmatec.modelo.Descuento;
+import com.example.farmatec.servicio.ServicioVentas;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
 public class ControladorInventario {
     private final ServicioInventario servicioInventario = new ServicioInventario();
     private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
+    private final ServicioVentas servicioVentas = new ServicioVentas();
 
     // Consulta y edición de productos
     public List<Medicamento> consultarProductos(String criterio) {
@@ -57,6 +61,10 @@ public class ControladorInventario {
 
     public boolean registrarBajaMerma(int idLote, int cantidad) {
         return servicioInventario.darDeBajaMerma(idLote, cantidad, obtenerIdSesionActual());
+    }
+
+    public List<Descuento> obtenerPromocionesActivas() {
+        return servicioVentas.obtenerPromocionesActivas();
     }
 
     // Sesión
