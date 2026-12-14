@@ -1,0 +1,2265 @@
+﻿=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\app\App.java ===
+package com.example.farmatec.app;
+
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import java.io.IOException;
+
+public class App extends Application {
+
+    @Override
+    public void start(Stage stage) throws IOException {
+        FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/example/farmatec/VistaLogin.fxml"));
+        Scene scene = new Scene(loader.load(), 860, 500);
+        stage.setTitle("FarmaTec");
+        stage.setScene(scene);
+        stage.centerOnScreen();
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch();
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\controller\ControladorInventario.java ===
+package com.example.farmatec.controller;
+
+import com.example.farmatec.model.Lote;
+import com.example.farmatec.model.Medicamento;
+import com.example.farmatec.model.Sesion;
+import com.example.farmatec.service.ServicioAutenticacion;
+import com.example.farmatec.service.ServicioInventario;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public class ControladorInventario {
+    private final ServicioInventario servicioInventario = new ServicioInventario();
+    private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
+
+    // Consulta y ediciÃ³n de productos
+    public List<Medicamento> consultarProductos(String criterio) {
+        return servicioInventario.consultarProductos(criterio);
+    }
+
+    public boolean actualizarProducto(Medicamento med) {
+        return servicioInventario.actualizarProducto(med);
+    }
+
+    // RecepciÃ³n de compras
+    public Medicamento buscarMedicamentoPorCodigo(String codigo) {
+        if (codigo == null || codigo.isBlank()) {
+            return null;
+        }
+        return servicioInventario.obtenerMedicamentoPorCodigo(codigo.trim());
+    }
+
+    public boolean registrarIngresoCompra(Medicamento med, Lote lote) {
+        if (med == null || lote == null || lote.getNumeroLote() == null
+                || lote.getNumeroLote().isBlank() || lote.getCantidad() <= 0) {
+            return false;
+        }
+        return servicioInventario.registrarIngresoCompra(med, lote, obtenerIdSesionActual());
+    }
+
+    public String verificarDemandaCompra(int idMedicamento) {
+        return servicioInventario.evaluarNecesidadCompra(idMedicamento);
+    }
+
+    // Alertas y promociones
+    public List<Lote> obtenerLotesSemaforizados() {
+        return servicioInventario.evaluarCaducidadesDiarias();
+    }
+
+    public double sugerirPorcentajeDescuento(Lote lote) {
+        return servicioInventario.calcularDescuentoSemaforo(lote);
+    }
+
+    public boolean aplicarPromocion(int idLote, double porcentaje, LocalDateTime inicio, LocalDateTime fin) {
+        return servicioInventario.aplicarPromocion(idLote, porcentaje, inicio, fin, obtenerIdSesionActual());
+    }
+
+    public boolean registrarBajaMerma(int idLote, int cantidad) {
+        return servicioInventario.darDeBajaMerma(idLote, cantidad, obtenerIdSesionActual());
+    }
+
+    // SesiÃ³n
+    public String obtenerNombreUsuarioActual() {
+        Sesion sesion = servicioAutenticacion.getSesionActual();
+        if (sesion != null && sesion.getUsuario() != null) {
+            return sesion.getUsuario().getNombre();
+        }
+        return null;
+    }
+
+    private int obtenerIdSesionActual() {
+        Sesion sesion = servicioAutenticacion.getSesionActual();
+        return sesion != null ? sesion.getIdSesion() : 1;
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\controller\ControladorLogin.java ===
+package com.example.farmatec.controller;
+
+import com.example.farmatec.model.Sesion;
+import com.example.farmatec.service.ServicioAutenticacion;
+
+import java.util.List;
+import java.util.Map;
+
+public class ControladorLogin {
+
+    public static final String USUARIO_POR_DEFECTO = "Jose Samuel Irineo";
+
+    private static final List<String> USUARIOS = List.of(
+            "Angel Gustavo Guzman",
+            "Francisco Clemente Hernandez",
+            "Jose Samuel Irineo",
+            "Perla Rubi Acosta",
+            "Leticia Velazquez"
+    );
+
+    private static final Map<String, String> SUGERENCIAS = Map.of(
+            "Angel Gustavo Guzman", "gus123",
+            "Francisco Clemente Hernandez", "admin123",
+            "Jose Samuel Irineo", "sam123",
+            "Perla Rubi Acosta", "perla123",
+            "Leticia Velazquez", "lety123"
+    );
+
+    private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
+
+    public List<String> obtenerUsuarios() {
+        return USUARIOS;
+    }
+
+    /** Devuelve la contraseÃ±a sugerida, o cadena vacÃ­a si no hay. */
+    public String obtenerSugerencia(String nombre) {
+        return SUGERENCIAS.getOrDefault(nombre, "");
+    }
+
+    /**
+     * Valida y autentica.
+     * @return null si el inicio fue exitoso; en caso contrario, el mensaje de error.
+     */
+    public String iniciarSesion(String nombre, String credencial) {
+        String pass = credencial == null ? "" : credencial.trim();
+
+        if (nombre == null || pass.isEmpty()) {
+            return "Ingrese su usuario y contraseÃ±a.";
+        }
+
+        // El servicio autentica, abre la sesiÃ³n en BD y la deja como sesiÃ³n activa
+        Sesion sesion = servicioAutenticacion.iniciarSesion(nombre, pass);
+        if (sesion == null) {
+            return "â›” Credencial incorrecta o sin conexiÃ³n a la base de datos.";
+        }
+        return null;
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\controller\ControladorVentas.java ===
+package com.example.farmatec.controller;
+
+import com.example.farmatec.model.Descuento;
+import com.example.farmatec.model.DetalleVenta;
+import com.example.farmatec.model.Lote;
+import com.example.farmatec.model.Sesion;
+import com.example.farmatec.model.Venta;
+import com.example.farmatec.service.ServicioAutenticacion;
+import com.example.farmatec.service.ServicioVentas;
+import com.example.farmatec.service.ValidadorCaducidad;
+
+import java.util.List;
+import java.util.Optional;
+
+public class ControladorVentas {
+    private final ValidadorCaducidad validador = new ValidadorCaducidad();
+    private final ServicioVentas servicioVentas = new ServicioVentas();
+    private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
+
+    public Lote consultarUbicacionYSugerirFEFO(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            return null;
+        }
+        return servicioVentas.consultarUbicacionYSugerirFEFO(nombre.trim());
+    }
+
+    public Lote procesarLecturaVenta(String codigoBarras) {
+        if (codigoBarras == null || codigoBarras.isBlank()) {
+            return null;
+        }
+        return servicioVentas.procesarLecturaPorCodigo(codigoBarras.trim());
+    }
+
+    public boolean confirmarCobro(Venta venta, List<DetalleVenta> detalles) {
+        if (venta == null || detalles == null || detalles.isEmpty()) {
+            return false;
+        }
+        return servicioVentas.registrarSalidaInventario(venta, detalles);
+    }
+
+    public boolean esLoteAptoParaVenta(Lote lote) {
+        return validador.validarVigenciaLote(lote);
+    }
+
+    public List<Descuento> obtenerPromocionesActivas() {
+        return servicioVentas.obtenerPromocionesActivas();
+    }
+
+    public Optional<Descuento> obtenerDescuentoLote(int idLote, List<Descuento> promocionesActivas) {
+        if (promocionesActivas == null) {
+            return Optional.empty();
+        }
+        return promocionesActivas.stream()
+                .filter(d -> d.getIdLote() == idLote)
+                .findFirst();
+    }
+
+    public String obtenerNombreCajeroActual() {
+        Sesion sesion = servicioAutenticacion.getSesionActual();
+        if (sesion != null && sesion.getUsuario() != null) {
+            return sesion.getUsuario().getNombre();
+        }
+        return null;
+    }
+
+    public int obtenerIdSesionActual() {
+        Sesion sesion = servicioAutenticacion.getSesionActual();
+        return sesion != null ? sesion.getIdSesion() : 1;
+    }
+
+    public void cerrarSesion() {
+        servicioAutenticacion.cerrarSesion();
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\model\Descuento.java ===
+package com.example.farmatec.model;
+
+import java.time.LocalDateTime;
+
+public class Descuento {
+    private int idDescuento;
+    private int idLote;
+    private double porcentaje;
+    private LocalDateTime fechaInicio;
+    private LocalDateTime fechaFin;
+    private String tipoDescuento; // "Semaforo Amarillo" o "Semaforo Rojo"
+    private int idSesion;
+ 
+    private String descripcionLote;
+
+    public Descuento() {}
+
+    public Descuento(int idDescuento, int idLote, double porcentaje, LocalDateTime fechaInicio,
+                     LocalDateTime fechaFin, String tipoDescuento, int idSesion) {
+        this.idDescuento = idDescuento;
+        this.idLote = idLote;
+        this.porcentaje = porcentaje;
+        this.fechaInicio = fechaInicio;
+        this.fechaFin = fechaFin;
+        this.tipoDescuento = tipoDescuento;
+        this.idSesion = idSesion;
+    }
+
+    public double aplicarDescuento(double precioBase) {
+        return precioBase * (1.0 - (porcentaje / 100.0));
+    }
+
+    public int getIdDescuento() { return idDescuento; }
+    public void setIdDescuento(int idDescuento) { this.idDescuento = idDescuento; }
+
+    public int getIdLote() { return idLote; }
+    public void setIdLote(int idLote) { this.idLote = idLote; }
+
+    public double getPorcentaje() { return porcentaje; }
+    public void setPorcentaje(double porcentaje) { this.porcentaje = porcentaje; }
+
+    public LocalDateTime getFechaInicio() { return fechaInicio; }
+    public void setFechaInicio(LocalDateTime fechaInicio) { this.fechaInicio = fechaInicio; }
+
+    public LocalDateTime getFechaFin() { return fechaFin; }
+    public void setFechaFin(LocalDateTime fechaFin) { this.fechaFin = fechaFin; }
+
+    public String getTipoDescuento() { return tipoDescuento; }
+    public void setTipoDescuento(String tipoDescuento) { this.tipoDescuento = tipoDescuento; }
+
+    public int getIdSesion() { return idSesion; }
+    public void setIdSesion(int idSesion) { this.idSesion = idSesion; }
+
+    public String getDescripcionLote() { return descripcionLote; }
+    public void setDescripcionLote(String descripcionLote) { this.descripcionLote = descripcionLote; }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\model\DetalleVenta.java ===
+package com.example.farmatec.model;
+
+public class DetalleVenta {
+    private int idDetalle;
+    private int idVenta;
+    private int idLote;
+    private int cantidad;
+    private double precioUnitario;
+     
+    private String nombreMedicamento;
+    private String numeroLote;
+
+    public DetalleVenta() {}
+
+    public DetalleVenta(int idDetalle, int idVenta, int idLote, int cantidad, double precioUnitario) {
+        this.idDetalle = idDetalle;
+        this.idVenta = idVenta;
+        this.idLote = idLote;
+        this.cantidad = cantidad;
+        this.precioUnitario = precioUnitario;
+    }
+
+    public double getSubtotal() {
+        return cantidad * precioUnitario;
+    }
+
+    public int getIdDetalle() { return idDetalle; }
+    public void setIdDetalle(int idDetalle) { this.idDetalle = idDetalle; }
+
+    public int getIdVenta() { return idVenta; }
+    public void setIdVenta(int idVenta) { this.idVenta = idVenta; }
+
+    public int getIdLote() { return idLote; }
+    public void setIdLote(int idLote) { this.idLote = idLote; }
+
+    public int getCantidad() { return cantidad; }
+    public void setCantidad(int cantidad) { this.cantidad = cantidad; }
+
+    public double getPrecioUnitario() { return precioUnitario; }
+    public void setPrecioUnitario(double precioUnitario) { this.precioUnitario = precioUnitario; }
+
+    public String getNombreMedicamento() { return nombreMedicamento; }
+    public void setNombreMedicamento(String nombreMedicamento) { this.nombreMedicamento = nombreMedicamento; }
+
+    public String getNumeroLote() { return numeroLote; }
+    public void setNumeroLote(String numeroLote) { this.numeroLote = numeroLote; }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\model\Lote.java ===
+package com.example.farmatec.model;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+ 
+public class Lote {
+    private int idLote;
+    private int idMedicamento;
+    private String numeroLote;
+    private LocalDate fechaCaducidad;
+    private int cantidad;
+    private LocalDateTime fechaIngreso;
+    private String estado; // "Vigente", "Proximo a vencer", "Caducado", "Agotado"
+
+
+    private String nombreMedicamento;
+    private String ubicacionMedicamento;
+    private double precioVentaBase;
+
+    public Lote() {}
+
+    public Lote(int idLote, int idMedicamento, String numeroLote, LocalDate fechaCaducidad,
+                int cantidad, LocalDateTime fechaIngreso, String estado) {
+        this.idLote = idLote;
+        this.idMedicamento = idMedicamento;
+        this.numeroLote = numeroLote;
+        this.fechaCaducidad = fechaCaducidad;
+        this.cantidad = cantidad;
+        this.fechaIngreso = fechaIngreso;
+        this.estado = estado;
+    }
+
+    public boolean estaCaducado() {
+        return fechaCaducidad != null && !fechaCaducidad.isAfter(LocalDate.now());
+    }
+
+    public long getDiasRestantes() {
+        if (fechaCaducidad == null) return 0;
+        return ChronoUnit.DAYS.between(LocalDate.now(), fechaCaducidad);
+    }
+
+    public int getIdLote() { return idLote; }
+    public void setIdLote(int idLote) { this.idLote = idLote; }
+
+    public int getIdMedicamento() { return idMedicamento; }
+    public void setIdMedicamento(int idMedicamento) { this.idMedicamento = idMedicamento; }
+
+    public String getNumeroLote() { return numeroLote; }
+    public void setNumeroLote(String numeroLote) { this.numeroLote = numeroLote; }
+
+    public LocalDate getFechaCaducidad() { return fechaCaducidad; }
+    public void setFechaCaducidad(LocalDate fechaCaducidad) { this.fechaCaducidad = fechaCaducidad; }
+
+    public int getCantidad() { return cantidad; }
+    public void setCantidad(int cantidad) { this.cantidad = cantidad; }
+
+    public LocalDateTime getFechaIngreso() { return fechaIngreso; }
+    public void setFechaIngreso(LocalDateTime fechaIngreso) { this.fechaIngreso = fechaIngreso; }
+
+    public String getEstado() { return estado; }
+    public void setEstado(String estado) { this.estado = estado; }
+
+    public String getNombreMedicamento() { return nombreMedicamento; }
+    public void setNombreMedicamento(String nombreMedicamento) { this.nombreMedicamento = nombreMedicamento; }
+
+    public String getUbicacionMedicamento() { return ubicacionMedicamento; }
+    public void setUbicacionMedicamento(String ubicacionMedicamento) { this.ubicacionMedicamento = ubicacionMedicamento; }
+
+    public double getPrecioVentaBase() { return precioVentaBase; }
+    public void setPrecioVentaBase(double precioVentaBase) { this.precioVentaBase = precioVentaBase; }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\model\Medicamento.java ===
+package com.example.farmatec.model;
+
+public class Medicamento {
+    private int idMedicamento;
+    private String codigoBarras;
+    private String marca;
+    private String nombre;
+    private String concentracion;
+    private String presentacion;
+    private double precioCompra;
+    private double precioVenta;
+    private String ubicacion;
+
+    public Medicamento() {}
+ 
+    public Medicamento(int idMedicamento, String codigoBarras, String marca, String nombre,
+                       String concentracion, String presentacion, double precioCompra,
+                       double precioVenta, String ubicacion) {
+        this.idMedicamento = idMedicamento;
+        this.codigoBarras = codigoBarras;
+        this.marca = marca;
+        this.nombre = nombre;
+        this.concentracion = concentracion;
+        this.presentacion = presentacion;
+        this.precioCompra = precioCompra;
+        this.precioVenta = precioVenta;
+        this.ubicacion = ubicacion;
+    }
+
+    public int getIdMedicamento() { return idMedicamento; }
+    public void setIdMedicamento(int idMedicamento) { this.idMedicamento = idMedicamento; }
+
+    public String getCodigoBarras() { return codigoBarras; }
+    public void setCodigoBarras(String codigoBarras) { this.codigoBarras = codigoBarras; }
+
+    public String getMarca() { return marca; }
+    public void setMarca(String marca) { this.marca = marca; }
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public String getConcentracion() { return concentracion; }
+    public void setConcentracion(String concentracion) { this.concentracion = concentracion; }
+
+    public String getPresentacion() { return presentacion; }
+    public void setPresentacion(String presentacion) { this.presentacion = presentacion; }
+
+    public double getPrecioCompra() { return precioCompra; }
+    public void setPrecioCompra(double precioCompra) { this.precioCompra = precioCompra; }
+
+    public double getPrecioVenta() { return precioVenta; }
+    public void setPrecioVenta(double precioVenta) { this.precioVenta = precioVenta; }
+
+    public String getUbicacion() { return ubicacion; }
+    public void setUbicacion(String ubicacion) { this.ubicacion = ubicacion; }
+
+    @Override
+    public String toString() {
+        return nombre + " " + concentracion + " (" + marca + ")";
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\model\RegistroTransaccion.java ===
+package com.example.farmatec.model;
+
+import java.time.LocalDateTime;
+
+public class RegistroTransaccion {
+    private long idRegistro;
+    private String tipo; // "ENTRADA_COMPRA", "VENTA", "DESCUENTO", "BAJA_MERMA"
+    private LocalDateTime fechaHora;
+    private int idSesion;
+    private int idLote;
+    private int cantidad;
+
+    public RegistroTransaccion() {
+        this.fechaHora = LocalDateTime.now();
+    }
+
+    public RegistroTransaccion(String tipo, int idSesion, int idLote, int cantidad) {
+        this.tipo = tipo;
+        this.fechaHora = LocalDateTime.now();
+        this.idSesion = idSesion;
+        this.idLote = idLote;
+        this.cantidad = cantidad;
+    }
+
+    public String registrarLog() {
+        return String.format("[%s] %s | Lote ID: %d | Cant: %d | SesiÃ³n: %d",
+                fechaHora, tipo, idLote, cantidad, idSesion);
+    }
+
+    public long getIdRegistro() { return idRegistro; }
+    public void setIdRegistro(long idRegistro) { this.idRegistro = idRegistro; }
+
+    public String getTipo() { return tipo; }
+    public void setTipo(String tipo) { this.tipo = tipo; }
+
+    public LocalDateTime getFechaHora() { return fechaHora; }
+    public void setFechaHora(LocalDateTime fechaHora) { this.fechaHora = fechaHora; }
+
+    public int getIdSesion() { return idSesion; }
+    public void setIdSesion(int idSesion) { this.idSesion = idSesion; }
+
+    public int getIdLote() { return idLote; }
+    public void setIdLote(int idLote) { this.idLote = idLote; }
+
+    public int getCantidad() { return cantidad; }
+    public void setCantidad(int cantidad) { this.cantidad = cantidad; }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\model\Sesion.java ===
+package com.example.farmatec.model;
+
+import java.time.LocalDateTime;
+
+public class Sesion {
+    private int idSesion;
+    private int idUsuario;
+    private LocalDateTime inicio;
+    private LocalDateTime fin;
+    private Usuario usuario;
+
+    public Sesion() {}
+
+    public Sesion(int idSesion, int idUsuario, LocalDateTime inicio, LocalDateTime fin) {
+        this.idSesion = idSesion;
+        this.idUsuario = idUsuario;
+        this.inicio = inicio;
+        this.fin = fin;
+    }
+
+    public void cerrarSesion() {
+        this.fin = LocalDateTime.now();
+    }
+
+    public int getIdSesion() { return idSesion; }
+    public void setIdSesion(int idSesion) { this.idSesion = idSesion; }
+
+    public int getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(int idUsuario) { this.idUsuario = idUsuario; }
+
+    public LocalDateTime getInicio() { return inicio; }
+    public void setInicio(LocalDateTime inicio) { this.inicio = inicio; }
+
+    public LocalDateTime getFin() { return fin; }
+    public void setFin(LocalDateTime fin) { this.fin = fin; }
+
+    public Usuario getUsuario() { return usuario; }
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\model\Usuario.java ===
+package com.example.farmatec.model;
+
+public class Usuario {
+    private int idUsuario;
+    private String nombre;
+    private String rol; // "Administrador" o "Despachador"
+    private String credencial;
+
+    public Usuario() {}
+
+    public Usuario(int idUsuario, String nombre, String rol, String credencial) {
+        this.idUsuario = idUsuario;
+        this.nombre = nombre;
+        this.rol = rol;
+        this.credencial = credencial;
+    }
+
+    public boolean iniciarSesion(String credencialIngresada) {
+        return this.credencial != null && this.credencial.equals(credencialIngresada);
+    }
+
+    public boolean esAdministrador() {
+        return "Administrador".equalsIgnoreCase(this.rol);
+    }
+
+    public int getIdUsuario() { return idUsuario; }
+    public void setIdUsuario(int idUsuario) { this.idUsuario = idUsuario; }
+
+    public String getNombre() { return nombre; }
+    public void setNombre(String nombre) { this.nombre = nombre; }
+
+    public String getRol() { return rol; }
+    public void setRol(String rol) { this.rol = rol; }
+
+    public String getCredencial() { return credencial; }
+    public void setCredencial(String credencial) { this.credencial = credencial; }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\model\Venta.java ===
+package com.example.farmatec.model;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+public class Venta {
+    private int idVenta;
+    private LocalDateTime fechaHora;
+    private int idSesion;
+    private double total;
+    private List<DetalleVenta> detalles = new ArrayList<>();
+
+    public Venta() {
+        this.fechaHora = LocalDateTime.now();
+    }
+
+    public Venta(int idVenta, LocalDateTime fechaHora, int idSesion, double total) {
+        this.idVenta = idVenta;
+        this.fechaHora = fechaHora;
+        this.idSesion = idSesion;
+        this.total = total;
+    }
+
+    public double calcularTotal() {
+        this.total = detalles.stream()
+                .mapToDouble(d -> d.getCantidad() * d.getPrecioUnitario())
+                .sum();
+        return this.total;
+    }
+
+    public int getIdVenta() { return idVenta; }
+    public void setIdVenta(int idVenta) { this.idVenta = idVenta; }
+
+    public LocalDateTime getFechaHora() { return fechaHora; }
+    public void setFechaHora(LocalDateTime fechaHora) { this.fechaHora = fechaHora; }
+
+    public int getIdSesion() { return idSesion; }
+    public void setIdSesion(int idSesion) { this.idSesion = idSesion; }
+
+    public double getTotal() { return total; }
+    public void setTotal(double total) { this.total = total; }
+
+    public List<DetalleVenta> getDetalles() { return detalles; }
+    public void setDetalles(List<DetalleVenta> detalles) { this.detalles = detalles; }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\repository\ConexionBD.java ===
+package com.example.farmatec.repository;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class ConexionBD {
+    private static final String URL = "jdbc:mysql://localhost:3306/farmatec?useSSL=false&serverTimezone=America/Mexico_City&allowPublicKeyRetrieval=true";
+    private static final String USER = "root"; //Aqui pongan el usuario de su mysql
+    private static final String PASSWORD = ""; // Aqui pongan la contraseÃ±a si es que tienen
+
+    public static Connection obtenerConexion() throws SQLException {
+        return DriverManager.getConnection(URL, USER, PASSWORD);
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\repository\LogRepository.java ===
+package com.example.farmatec.repository;
+
+import com.example.farmatec.model.RegistroTransaccion;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+
+public class LogRepository {
+
+    public boolean registrarLog(RegistroTransaccion log) {
+        String sql = "INSERT INTO REGISTRO_TRANSACCION (tipo, fecha_hora, id_sesion, id_lote, cantidad) VALUES (?, NOW(), ?, ?, ?)";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, log.getTipo());
+            ps.setInt(2, log.getIdSesion());
+            ps.setInt(3, log.getIdLote());
+            ps.setInt(4, log.getCantidad());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\repository\LoteRepository.java ===
+package com.example.farmatec.repository;
+
+import com.example.farmatec.model.Descuento;
+import com.example.farmatec.model.Lote;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+
+public class LoteRepository {
+
+    public boolean guardar(Lote lote) {
+        String sql = "INSERT INTO LOTE (id_medicamento, numero_lote, fecha_caducidad, cantidad, fecha_ingreso, estado) VALUES (?, ?, ?, ?, NOW(), ?)";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, lote.getIdMedicamento());
+            ps.setString(2, lote.getNumeroLote());
+            ps.setDate(3, Date.valueOf(lote.getFechaCaducidad()));
+            ps.setInt(4, lote.getCantidad());
+            ps.setString(5, lote.getEstado() != null ? lote.getEstado() : "Vigente");
+
+            int filas = ps.executeUpdate();
+            if (filas > 0) {
+                try (ResultSet rs = ps.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        lote.setIdLote(rs.getInt(1));
+                    }
+                }
+                return true;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public List<Lote> obtenerDisponiblesPorMedicamento(int idMedicamento) {
+        List<Lote> lotes = new ArrayList<>();
+        String sql = """
+                SELECT l.*, m.nombre AS nombre_med, m.ubicacion, m.precio_venta
+                FROM LOTE l
+                INNER JOIN MEDICAMENTO m ON l.id_medicamento = m.id_medicamento
+                WHERE l.id_medicamento = ? AND l.cantidad > 0
+                ORDER BY l.fecha_caducidad ASC
+                """;
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idMedicamento);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lotes.add(mapearLote(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return lotes;
+    }
+
+    public List<Lote> obtenerLotesConStock() {
+        List<Lote> lotes = new ArrayList<>();
+        String sql = """
+                SELECT l.*, m.nombre AS nombre_med, m.ubicacion, m.precio_venta
+                FROM LOTE l
+                INNER JOIN MEDICAMENTO m ON l.id_medicamento = m.id_medicamento
+                WHERE l.cantidad > 0
+                ORDER BY l.fecha_caducidad ASC
+                """;
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                lotes.add(mapearLote(rs));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return lotes;
+    }
+
+    public boolean descontarStock(int idLote, int cantidad) {
+        String sql = """
+                UPDATE LOTE
+                SET cantidad = cantidad - ?,
+                    estado = CASE WHEN (cantidad - ?) <= 0 THEN 'Agotado' ELSE estado END
+                WHERE id_lote = ? AND cantidad >= ?
+                """;
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, cantidad);
+            ps.setInt(2, cantidad);
+            ps.setInt(3, idLote);
+            ps.setInt(4, cantidad);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean actualizarEstado(int idLote, String nuevoEstado, boolean vaciarStock) {
+        String sql = vaciarStock
+                ? "UPDATE LOTE SET estado = ?, cantidad = 0 WHERE id_lote = ?"
+                : "UPDATE LOTE SET estado = ? WHERE id_lote = ?";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, nuevoEstado);
+            ps.setInt(2, idLote);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean guardarDescuento(Descuento desc) {
+        String sql = "INSERT INTO DESCUENTO (id_lote, porcentaje, fecha_inicio, fecha_fin, tipo_descuento, id_sesion) VALUES (?, ?, ?, ?, ?, ?)";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, desc.getIdLote());
+            ps.setDouble(2, desc.getPorcentaje());
+            ps.setTimestamp(3, Timestamp.valueOf(desc.getFechaInicio()));
+            ps.setTimestamp(4, Timestamp.valueOf(desc.getFechaFin()));
+            ps.setString(5, desc.getTipoDescuento());
+            ps.setInt(6, desc.getIdSesion());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public List<Descuento> obtenerDescuentosActivos() {
+        List<Descuento> activos = new ArrayList<>();
+        String sql = """
+                SELECT d.*, m.nombre AS nombre_med, l.numero_lote
+                FROM DESCUENTO d
+                INNER JOIN LOTE l ON d.id_lote = l.id_lote
+                INNER JOIN MEDICAMENTO m ON l.id_medicamento = m.id_medicamento
+                WHERE NOW() BETWEEN d.fecha_inicio AND d.fecha_fin AND l.cantidad > 0
+                """;
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Descuento d = new Descuento(
+                        rs.getInt("id_descuento"),
+                        rs.getInt("id_lote"),
+                        rs.getDouble("porcentaje"),
+                        rs.getTimestamp("fecha_inicio").toLocalDateTime(),
+                        rs.getTimestamp("fecha_fin").toLocalDateTime(),
+                        rs.getString("tipo_descuento"),
+                        rs.getInt("id_sesion")
+                );
+                d.setDescripcionLote(rs.getString("nombre_med") + " (Lote " + rs.getString("numero_lote") + ") -" + d.getPorcentaje() + "%");
+                activos.add(d);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return activos;
+    }
+
+    private Lote mapearLote(ResultSet rs) throws SQLException {
+        Timestamp tsIngreso = rs.getTimestamp("fecha_ingreso");
+        Lote lote = new Lote(
+                rs.getInt("id_lote"),
+                rs.getInt("id_medicamento"),
+                rs.getString("numero_lote"),
+                rs.getDate("fecha_caducidad").toLocalDate(),
+                rs.getInt("cantidad"),
+                tsIngreso != null ? tsIngreso.toLocalDateTime() : null,
+                rs.getString("estado")
+        );
+        lote.setNombreMedicamento(rs.getString("nombre_med"));
+        lote.setUbicacionMedicamento(rs.getString("ubicacion"));
+        lote.setPrecioVentaBase(rs.getDouble("precio_venta"));
+        return lote;
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\repository\MedicamentoRepository.java ===
+package com.example.farmatec.repository;
+
+import com.example.farmatec.model.Medicamento;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MedicamentoRepository {
+
+    public boolean guardar(Medicamento med) {
+        String sql = "INSERT INTO MEDICAMENTO (codigo_barras, marca, nombre, concentracion, presentacion, precio_compra, precio_venta, ubicacion) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, med.getCodigoBarras());
+            ps.setString(2, med.getMarca());
+            ps.setString(3, med.getNombre());
+            ps.setString(4, med.getConcentracion());
+            ps.setString(5, med.getPresentacion());
+            ps.setDouble(6, med.getPrecioCompra());
+            ps.setDouble(7, med.getPrecioVenta());
+            ps.setString(8, med.getUbicacion());
+
+            int filas = ps.executeUpdate();
+            if (filas > 0) {
+                try (ResultSet rs = ps.getGeneratedKeys()) {
+                    if (rs.next()) {
+                        med.setIdMedicamento(rs.getInt(1));
+                    }
+                }
+                return true;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean actualizar(Medicamento med) {
+        String sql = "UPDATE MEDICAMENTO SET marca = ?, nombre = ?, concentracion = ?, presentacion = ?, precio_compra = ?, precio_venta = ?, ubicacion = ? WHERE id_medicamento = ?";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, med.getMarca());
+            ps.setString(2, med.getNombre());
+            ps.setString(3, med.getConcentracion());
+            ps.setString(4, med.getPresentacion());
+            ps.setDouble(5, med.getPrecioCompra());
+            ps.setDouble(6, med.getPrecioVenta());
+            ps.setString(7, med.getUbicacion());
+            ps.setInt(8, med.getIdMedicamento());
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public List<Medicamento> buscarPorNombreOMarca(String criterio) {
+        List<Medicamento> lista = new ArrayList<>();
+        String sql = "SELECT * FROM MEDICAMENTO WHERE nombre LIKE ? OR marca LIKE ? OR codigo_barras LIKE ? ORDER BY nombre ASC";
+        String filtro = "%" + (criterio == null ? "" : criterio.trim()) + "%";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, filtro);
+            ps.setString(2, filtro);
+            ps.setString(3, filtro);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    lista.add(mapearMedicamento(rs));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return lista;
+    }
+
+    public Medicamento obtenerPorCodigo(String codigo) {
+        String sql = "SELECT * FROM MEDICAMENTO WHERE codigo_barras = ?";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, codigo);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapearMedicamento(rs);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    private Medicamento mapearMedicamento(ResultSet rs) throws SQLException {
+        return new Medicamento(
+                rs.getInt("id_medicamento"),
+                rs.getString("codigo_barras"),
+                rs.getString("marca"),
+                rs.getString("nombre"),
+                rs.getString("concentracion"),
+                rs.getString("presentacion"),
+                rs.getDouble("precio_compra"),
+                rs.getDouble("precio_venta"),
+                rs.getString("ubicacion")
+        );
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\repository\UsuarioRepository.java ===
+package com.example.farmatec.repository;
+
+import com.example.farmatec.model.Sesion;
+import com.example.farmatec.model.Usuario;
+import java.sql.*;
+import java.time.LocalDateTime;
+
+public class UsuarioRepository {
+
+    public Sesion autenticarYAbrirSesion(String nombreUsuario, String credencial) {
+        String sqlUser = "SELECT * FROM USUARIO WHERE nombre = ? AND credencial = ?";
+        String sqlSesion = "INSERT INTO SESION (id_usuario, inicio) VALUES (?, NOW())";
+
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement psUser = conn.prepareStatement(sqlUser)) {
+            psUser.setString(1, nombreUsuario);
+            psUser.setString(2, credencial);
+
+            try (ResultSet rs = psUser.executeQuery()) {
+                if (rs.next()) {
+                    Usuario u = new Usuario(
+                            rs.getInt("id_usuario"),
+                            rs.getString("nombre"),
+                            rs.getString("rol"),
+                            rs.getString("credencial")
+                    );
+
+                    try (PreparedStatement psSes = conn.prepareStatement(sqlSesion, Statement.RETURN_GENERATED_KEYS)) {
+                        psSes.setInt(1, u.getIdUsuario());
+                        psSes.executeUpdate();
+                        try (ResultSet rsSes = psSes.getGeneratedKeys()) {
+                            if (rsSes.next()) {
+                                Sesion sesion = new Sesion(rsSes.getInt(1), u.getIdUsuario(), LocalDateTime.now(), null);
+                                sesion.setUsuario(u);
+                                return sesion;
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    public void cerrarSesionBD(Sesion sesion) {
+        if (sesion == null) return;
+        sesion.cerrarSesion();
+        String sql = "UPDATE SESION SET fin = NOW() WHERE id_sesion = ?";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, sesion.getIdSesion());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\repository\VentaRepository.java ===
+package com.example.farmatec.repository;
+
+import com.example.farmatec.model.DetalleVenta;
+import com.example.farmatec.model.Venta;
+import java.sql.*;
+import java.time.LocalDate;
+import java.util.List;
+
+public class VentaRepository {
+
+    public boolean guardar(Venta venta, List<DetalleVenta> detalles) {
+        String sqlVenta = "INSERT INTO VENTA (fecha_hora, id_sesion, total) VALUES (NOW(), ?, ?)";
+        String sqlDetalle = "INSERT INTO DETALLE_VENTA (id_venta, id_lote, cantidad, precio_unitario) VALUES (?, ?, ?, ?)";
+        String sqlStock = """
+                UPDATE LOTE
+                SET cantidad = cantidad - ?,
+                    estado = CASE WHEN (cantidad - ?) <= 0 THEN 'Agotado' ELSE estado END
+                WHERE id_lote = ? AND cantidad >= ?
+                """;
+        String sqlLog = "INSERT INTO REGISTRO_TRANSACCION (tipo, fecha_hora, id_sesion, id_lote, cantidad) VALUES ('VENTA', NOW(), ?, ?, ?)";
+
+        Connection conn = null;
+        try {
+            conn = ConexionBD.obtenerConexion();
+            conn.setAutoCommit(false);
+
+            int idVentaGenerada;
+            try (PreparedStatement psVenta = conn.prepareStatement(sqlVenta, Statement.RETURN_GENERATED_KEYS)) {
+                psVenta.setInt(1, venta.getIdSesion());
+                psVenta.setDouble(2, venta.getTotal());
+                psVenta.executeUpdate();
+                try (ResultSet rs = psVenta.getGeneratedKeys()) {
+                    if (!rs.next()) {
+                        conn.rollback();
+                        return false;
+                    }
+                    idVentaGenerada = rs.getInt(1);
+                    venta.setIdVenta(idVentaGenerada);
+                }
+            }
+
+            try (PreparedStatement psDet = conn.prepareStatement(sqlDetalle);
+                 PreparedStatement psStock = conn.prepareStatement(sqlStock);
+                 PreparedStatement psLog = conn.prepareStatement(sqlLog)) {
+
+                for (DetalleVenta det : detalles) {
+                    psDet.setInt(1, idVentaGenerada);
+                    psDet.setInt(2, det.getIdLote());
+                    psDet.setInt(3, det.getCantidad());
+                    psDet.setDouble(4, det.getPrecioUnitario());
+                    psDet.executeUpdate();
+
+                    psStock.setInt(1, det.getCantidad());
+                    psStock.setInt(2, det.getCantidad());
+                    psStock.setInt(3, det.getIdLote());
+                    psStock.setInt(4, det.getCantidad());
+                    if (psStock.executeUpdate() == 0) {
+                        conn.rollback();
+                        return false;
+                    }
+
+                    psLog.setInt(1, venta.getIdSesion());
+                    psLog.setInt(2, det.getIdLote());
+                    psLog.setInt(3, det.getCantidad());
+                    psLog.executeUpdate();
+                }
+            }
+
+            conn.commit();
+            return true;
+        } catch (SQLException e) {
+            if (conn != null) {
+                try { conn.rollback(); } catch (SQLException ex) { ex.printStackTrace(); }
+            }
+            e.printStackTrace();
+            return false;
+        } finally {
+            if (conn != null) {
+                try { conn.setAutoCommit(true); conn.close(); } catch (SQLException e) { e.printStackTrace(); }
+            }
+        }
+    }
+
+    public int obtenerTotalVendido(int idMedicamento, LocalDate inicio, LocalDate fin) {
+        String sql = """
+                SELECT COALESCE(SUM(dv.cantidad), 0) AS total_vendido
+                FROM DETALLE_VENTA dv
+                INNER JOIN VENTA v ON dv.id_venta = v.id_venta
+                INNER JOIN LOTE l ON dv.id_lote = l.id_lote
+                WHERE l.id_medicamento = ? AND DATE(v.fecha_hora) BETWEEN ? AND ?
+                """;
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idMedicamento);
+            ps.setDate(2, Date.valueOf(inicio));
+            ps.setDate(3, Date.valueOf(fin));
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("total_vendido");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0;
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\service\AlgoritmoFEFO.java ===
+package com.example.farmatec.service;
+
+import com.example.farmatec.model.Lote;
+import java.util.Comparator;
+import java.util.List;
+
+public class AlgoritmoFEFO {
+
+    private final ValidadorCaducidad validador = new ValidadorCaducidad();
+
+    public Lote ordenarPorCaducidad(List<Lote> lotes) {
+        if (lotes == null || lotes.isEmpty()) {
+            return null;
+        }
+        return lotes.stream()
+                .filter(validador::validarVigenciaLote)
+                .min(Comparator.comparing(Lote::getFechaCaducidad))
+                .orElse(null);
+    }
+
+    public List<Lote> ordenarListaPorCaducidad(List<Lote> lotes) {
+        return lotes.stream()
+                .sorted(Comparator.comparing(Lote::getFechaCaducidad))
+                .toList();
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\service\ServicioAutenticacion.java ===
+package com.example.farmatec.service;
+
+import com.example.farmatec.model.Sesion;
+import com.example.farmatec.repository.UsuarioRepository;
+
+public class ServicioAutenticacion {
+    // SesiÃ³n activa de la aplicaciÃ³n (reemplaza a SesionManager).
+    // Es estÃ¡tica para que todos los controladores compartan la misma sesiÃ³n
+    // aunque cada uno cree su propia instancia del servicio.
+    private static Sesion sesionActual;
+
+    private final UsuarioRepository usuarioRepository = new UsuarioRepository();
+
+    public Sesion iniciarSesion(String nombreUsuario, String credencial) {
+        if (nombreUsuario == null || nombreUsuario.isBlank()
+                || credencial == null || credencial.isBlank()) {
+            return null;
+        }
+        Sesion sesion = usuarioRepository.autenticarYAbrirSesion(nombreUsuario.trim(), credencial);
+        if (sesion != null) {
+            sesionActual = sesion;
+        }
+        return sesion;
+    }
+
+    public void cerrarSesion() {
+        if (sesionActual != null) {
+            usuarioRepository.cerrarSesionBD(sesionActual);
+            sesionActual = null;
+        }
+    }
+
+    public Sesion getSesionActual() {
+        return sesionActual;
+    }
+
+    public boolean haySesionActiva() {
+        return sesionActual != null;
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\service\ServicioInventario.java ===
+package com.example.farmatec.service;
+
+import com.example.farmatec.model.*;
+import com.example.farmatec.repository.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
+public class ServicioInventario {
+
+    private final MedicamentoRepository medRepo = new MedicamentoRepository();
+    private final LoteRepository loteRepo = new LoteRepository();
+    private final VentaRepository ventaRepo = new VentaRepository();
+    private final LogRepository logRepo = new LogRepository();
+    private final ValidadorCaducidad validador = new ValidadorCaducidad();
+    private final AlgoritmoFEFO algoritmoFEFO = new AlgoritmoFEFO();
+
+    public List<Lote> evaluarCaducidadesDiarias() {
+        List<Lote> lotes = loteRepo.obtenerLotesConStock();
+        for (Lote l : lotes) {
+            long dias = l.getDiasRestantes();
+            if (dias <= 0 && !"Caducado".equalsIgnoreCase(l.getEstado())) {
+                l.setEstado("Caducado");
+                loteRepo.actualizarEstado(l.getIdLote(), "Caducado", false);
+            } else if (dias > 0 && dias <= 60 && "Vigente".equalsIgnoreCase(l.getEstado())) {
+                l.setEstado("Proximo a vencer");
+                loteRepo.actualizarEstado(l.getIdLote(), "Proximo a vencer", false);
+            }
+        }
+        return algoritmoFEFO.ordenarListaPorCaducidad(lotes);
+    }
+
+    public double calcularDescuentoSemaforo(Lote lote) {
+        long dias = lote.getDiasRestantes();
+        if (dias <= 0) return 100.0; // Merma obligatoria
+        if (dias <= 30) return 40.0; // SemÃ¡foro Rojo
+        if (dias <= 60) return 20.0; // SemÃ¡foro Amarillo
+        if (dias <= 90) return 10.0; // SemÃ¡foro Verde preventivo
+        return 0.0;
+    }
+
+    public double calcularDescuentoDemanda(int idMedicamento) {
+        int vendidosMes = ventaRepo.obtenerTotalVendido(idMedicamento, LocalDate.now().minusDays(30), LocalDate.now());
+        if (vendidosMes < 5) return 10.0;
+        if (vendidosMes < 15) return 5.0;
+        return 0.0;
+    }
+
+    public String evaluarNecesidadCompra(int idMedicamento) {
+        List<Lote> lotes = loteRepo.obtenerDisponiblesPorMedicamento(idMedicamento);
+        int stockVigente = lotes.stream()
+                .filter(validador::validarVigenciaLote)
+                .mapToInt(Lote::getCantidad)
+                .sum();
+        int vendidosMes = ventaRepo.obtenerTotalVendido(idMedicamento, LocalDate.now().minusDays(30), LocalDate.now());
+
+        if (stockVigente == 0) {
+            return "URGENTE: Sin existencias vigentes en tienda.";
+        } else if (stockVigente <= vendidosMes) {
+            return "RECOMENDADO: Stock bajo (" + stockVigente + " pz) respecto a demanda mensual (" + vendidosMes + " pz).";
+        }
+        return "SUFICIENTE: Inventario saludable (" + stockVigente + " pz disponibles).";
+    }
+
+    public List<Medicamento> consultarProductos(String criterio) {
+        return medRepo.buscarPorNombreOMarca(criterio);
+    }
+
+    public boolean actualizarProducto(Medicamento med) {
+        if (med == null || med.getIdMedicamento() <= 0) {
+            return false;
+        }
+        if (med.getNombre() == null || med.getNombre().isBlank()
+                || med.getMarca() == null || med.getMarca().isBlank()
+                || med.getUbicacion() == null || med.getUbicacion().isBlank()) {
+            return false;
+        }
+        if (med.getPrecioCompra() <= 0 || med.getPrecioVenta() <= 0) {
+            return false;
+        }
+        return medRepo.actualizar(med);
+    }
+
+    public Medicamento obtenerMedicamentoPorCodigo(String codigo) {
+        return medRepo.obtenerPorCodigo(codigo);
+    }
+
+    public boolean registrarIngresoCompra(Medicamento med, Lote lote, int idSesion) {
+        if (med == null || lote == null || lote.getCantidad() <= 0 || lote.getNumeroLote() == null || lote.getNumeroLote().isBlank()) {
+            return false;
+        }
+        if (validador.estaCaducado(lote.getFechaCaducidad())) {
+            return false;
+        }
+
+        Medicamento existente = medRepo.obtenerPorCodigo(med.getCodigoBarras());
+        if (existente == null) {
+            if (!medRepo.guardar(med)) return false;
+            lote.setIdMedicamento(med.getIdMedicamento());
+        } else {
+            lote.setIdMedicamento(existente.getIdMedicamento());
+        }
+
+        lote.setEstado(lote.getDiasRestantes() <= 60 ? "Proximo a vencer" : "Vigente");
+        if (loteRepo.guardar(lote)) {
+            logRepo.registrarLog(new RegistroTransaccion("ENTRADA_COMPRA", idSesion, lote.getIdLote(), lote.getCantidad()));
+            return true;
+        }
+        return false;
+    }
+
+    public boolean aplicarPromocion(int idLote, double porcentaje, LocalDateTime inicio, LocalDateTime fin, int idSesion) {
+        if (porcentaje <= 0 || porcentaje >= 100 || fin.isBefore(inicio)) {
+            return false;
+        }
+        String tipo = porcentaje >= 30 ? "Semaforo Rojo" : "Semaforo Amarillo";
+        Descuento desc = new Descuento(0, idLote, porcentaje, inicio, fin, tipo, idSesion);
+        if (loteRepo.guardarDescuento(desc)) {
+            logRepo.registrarLog(new RegistroTransaccion("DESCUENTO", idSesion, idLote, 1));
+            return true;
+        }
+        return false;
+    }
+
+    public boolean darDeBajaMerma(int idLote, int cantidadRetirada, int idSesion) {
+        if (loteRepo.actualizarEstado(idLote, "Caducado", true)) {
+            logRepo.registrarLog(new RegistroTransaccion("BAJA_MERMA", idSesion, idLote, cantidadRetirada));
+            return true;
+        }
+        return false;
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\service\ServicioVentas.java ===
+package com.example.farmatec.service;
+
+import com.example.farmatec.model.*;
+import com.example.farmatec.repository.LoteRepository;
+import com.example.farmatec.repository.MedicamentoRepository;
+import com.example.farmatec.repository.VentaRepository;
+import java.util.List;
+
+public class ServicioVentas {
+
+    private final LoteRepository loteRepo = new LoteRepository();
+    private final MedicamentoRepository medRepo = new MedicamentoRepository();
+    private final VentaRepository ventaRepo = new VentaRepository();
+    private final AlgoritmoFEFO algoritmoFEFO = new AlgoritmoFEFO();
+
+    public Lote consultarUbicacionYSugerirFEFO(String nombre) {
+        List<Medicamento> encontrados = medRepo.buscarPorNombreOMarca(nombre);
+
+        if (encontrados.isEmpty()) {
+            return null;
+        }
+
+        Medicamento medicamento = encontrados.get(0);
+        return obtenerLoteMasProximo(medicamento.getIdMedicamento());
+    }
+
+    public Lote obtenerLoteMasProximo(int idMedicamento) {
+        List<Lote> disponibles = loteRepo.obtenerDisponiblesPorMedicamento(idMedicamento);
+        return algoritmoFEFO.ordenarPorCaducidad(disponibles);
+    }
+
+    public Lote procesarLecturaPorCodigo(String codigoBarras) {
+        Medicamento med = medRepo.obtenerPorCodigo(codigoBarras);
+        if (med == null) return null;
+
+        List<Lote> lotes = loteRepo.obtenerDisponiblesPorMedicamento(med.getIdMedicamento());
+        Lote loteFEFO = algoritmoFEFO.ordenarPorCaducidad(lotes);
+
+        if (loteFEFO == null && !lotes.isEmpty()) {
+            Lote primerLote = lotes.get(0);
+            primerLote.setEstado("Caducado");
+            return primerLote;
+        }
+        return loteFEFO;
+    }
+
+    public boolean registrarSalidaInventario(Venta venta, List<DetalleVenta> detalles) {
+        if (venta == null || detalles == null || detalles.isEmpty()) {
+            return false;
+        }
+        venta.setDetalles(detalles);
+        venta.calcularTotal();
+        return ventaRepo.guardar(venta, detalles);
+    }
+
+    public List<Descuento> obtenerPromocionesActivas() {
+        return loteRepo.obtenerDescuentosActivos();
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\service\ValidadorCaducidad.java ===
+package com.example.farmatec.service;
+
+import com.example.farmatec.model.Lote;
+import java.time.LocalDate;
+
+public class ValidadorCaducidad {
+
+    public boolean validarVigenciaLote(Lote lote) {
+        if (lote == null || lote.getCantidad() <= 0) {
+            return false;
+        }
+        if ("Caducado".equalsIgnoreCase(lote.getEstado()) || "Agotado".equalsIgnoreCase(lote.getEstado())) {
+            return false;
+        }
+        return !estaCaducado(lote.getFechaCaducidad());
+    }
+
+    public boolean estaCaducado(LocalDate fechaCaducidad) {
+        return fechaCaducidad == null || !fechaCaducidad.isAfter(LocalDate.now());
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\view\VistaGestionInventario.java ===
+package com.example.farmatec.view;
+
+import com.example.farmatec.app.App;
+import com.example.farmatec.controller.ControladorInventario;
+import com.example.farmatec.model.Medicamento;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.stage.Stage;
+
+import java.util.List;
+
+public class VistaGestionInventario {
+
+    @FXML private Label lblNombreUsuario;
+    @FXML private TextField txtBuscador;
+    @FXML private Label lblContador;
+    @FXML private TableView<Medicamento> tablaMedicamentos;
+
+    @FXML private TableColumn<Medicamento, String> colCodigo;
+    @FXML private TableColumn<Medicamento, String> colNombre;
+    @FXML private TableColumn<Medicamento, String> colMarca;
+    @FXML private TableColumn<Medicamento, String> colPresentacion;
+    @FXML private TableColumn<Medicamento, String> colUbicacion;
+    @FXML private TableColumn<Medicamento, Double> colPrecioVenta;
+    @FXML private TableColumn<Medicamento, String> colStock;
+
+    @FXML private TextField txtCodigoBarras;
+    @FXML private TextField txtNombre;
+    @FXML private TextField txtMarca;
+    @FXML private TextField txtConcentracion;
+    @FXML private TextField txtUbicacion;
+    @FXML private TextField txtPresentacion;
+    @FXML private TextField txtPrecioCompra;
+    @FXML private TextField txtPrecioVenta;
+
+    @FXML private Button btnGuardar;
+    @FXML private Button btnCancelar;
+    @FXML private Label lblMensaje;
+
+    private final ControladorInventario controlador = new ControladorInventario();
+    private final ObservableList<Medicamento> datosTabla = FXCollections.observableArrayList();
+    private Medicamento medicamentoSeleccionado;
+
+    @FXML
+    public void initialize() {
+        String nombre = controlador.obtenerNombreUsuarioActual();
+        if (nombre != null) {
+            lblNombreUsuario.setText(nombre);
+        }
+        colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigoBarras"));
+        colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
+        colMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
+        colPresentacion.setCellValueFactory(new PropertyValueFactory<>("presentacion"));
+        colUbicacion.setCellValueFactory(new PropertyValueFactory<>("ubicacion"));
+        colPrecioVenta.setCellValueFactory(new PropertyValueFactory<>("precioVenta"));
+        colStock.setCellValueFactory(cellData -> new SimpleStringProperty("10 pz"));
+
+        tablaMedicamentos.setItems(datosTabla);
+        habilitarFormulario(false);
+
+        tablaMedicamentos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, actual) -> {
+            if (actual != null) {
+                mostrarDetallesProducto(actual);
+            }
+        });
+
+        cargarCatalogoGeneral();
+    }
+
+    @FXML
+    private void cargarCatalogoGeneral() {
+        txtBuscador.clear();
+        lblMensaje.setText("");
+        limpiarFormulario();
+        habilitarFormulario(false);
+
+        List<Medicamento> todos = controlador.consultarProductos("");
+        datosTabla.clear();
+
+        if (todos != null && !todos.isEmpty()) {
+            datosTabla.addAll(todos);
+            lblContador.setText(todos.size() + " Productos en CatÃ¡logo");
+        } else {
+            lblContador.setText("0 Productos");
+        }
+    }
+
+    @FXML
+    private void onBuscarClick() {
+        buscarPorNombreOMarca(txtBuscador.getText());
+    }
+
+    public void buscarPorNombreOMarca(String criterio) {
+        lblMensaje.setText("");
+        if (criterio == null || criterio.trim().isEmpty()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "BÃºsqueda vacÃ­a", "Por favor, escribe un nombre o marca para iniciar la bÃºsqueda.");
+            return;
+        }
+
+        List<Medicamento> resultados = controlador.consultarProductos(criterio.trim());
+        datosTabla.clear();
+
+        if (resultados == null || resultados.isEmpty()) {
+            limpiarFormulario();
+            habilitarFormulario(false);
+            lblContador.setText("0 Productos");
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Sin resultados", "No se encontraron coincidencias para: " + criterio);
+        } else {
+            datosTabla.addAll(resultados);
+            lblContador.setText(resultados.size() + " Productos en CatÃ¡logo");
+        }
+    }
+
+    public void mostrarDetallesProducto(Medicamento med) {
+        if (med == null) return;
+        this.medicamentoSeleccionado = med;
+
+        txtCodigoBarras.setText(med.getCodigoBarras());
+        txtNombre.setText(med.getNombre());
+        txtMarca.setText(med.getMarca());
+        txtConcentracion.setText(med.getConcentracion());
+        txtUbicacion.setText(med.getUbicacion());
+        txtPresentacion.setText(med.getPresentacion());
+        txtPrecioCompra.setText(String.valueOf(med.getPrecioCompra()));
+        txtPrecioVenta.setText(String.valueOf(med.getPrecioVenta()));
+
+        habilitarFormulario(true);
+    }
+
+    @FXML
+    private void onGuardarClick() {
+        if (medicamentoSeleccionado != null) {
+            editarCamposProducto(medicamentoSeleccionado);
+        }
+    }
+
+    public void editarCamposProducto(Medicamento med) {
+        try {
+            double precioCompra = Double.parseDouble(txtPrecioCompra.getText().trim());
+            double precioVenta = Double.parseDouble(txtPrecioVenta.getText().trim());
+
+            Medicamento medEditado = new Medicamento();
+            medEditado.setIdMedicamento(med.getIdMedicamento());
+            medEditado.setCodigoBarras(med.getCodigoBarras());
+            medEditado.setNombre(txtNombre.getText().trim());
+            medEditado.setMarca(txtMarca.getText().trim());
+            medEditado.setConcentracion(txtConcentracion.getText().trim());
+            medEditado.setPresentacion(txtPresentacion.getText().trim());
+            medEditado.setPrecioCompra(precioCompra);
+            medEditado.setPrecioVenta(precioVenta);
+            medEditado.setUbicacion(txtUbicacion.getText().trim());
+
+            boolean actualizado = controlador.actualizarProducto(medEditado);
+
+            if (actualizado) {
+                mostrarAlerta(Alert.AlertType.INFORMATION, "ActualizaciÃ³n Exitosa",
+                        "Los cambios en " + med.getNombre() + " se han guardado con Ã©xito.");
+                if (txtBuscador.getText() == null || txtBuscador.getText().trim().isEmpty()) {
+                    cargarCatalogoGeneral();
+                } else {
+                    buscarPorNombreOMarca(txtBuscador.getText());
+                }
+            } else {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error al actualizar",
+                        "No se permiten campos vacÃ­os en Nombre, Marca o UbicaciÃ³n, ni precios menores o iguales a cero.");
+            }
+        } catch (NumberFormatException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de Formato",
+                    "AsegÃºrese de introducir valores numÃ©ricos vÃ¡lidos para los precios de compra y venta.");
+        }
+    }
+
+    @FXML
+    private void onCancelarClick() {
+        if (medicamentoSeleccionado != null) {
+            mostrarDetallesProducto(medicamentoSeleccionado);
+            lblMensaje.setText("Modificaciones canceladas.");
+        }
+    }
+
+    @FXML
+    private void volverAlMenu() {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource("VistaMenuPrincipal.fxml"));
+            Stage stage = (Stage) txtBuscador.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), 1080, 700));
+            stage.setTitle("FarmaTec - MenÃº Principal");
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void habilitarFormulario(boolean habilitar) {
+        txtNombre.setDisable(!habilitar);
+        txtMarca.setDisable(!habilitar);
+        txtConcentracion.setDisable(!habilitar);
+        txtUbicacion.setDisable(!habilitar);
+        txtPresentacion.setDisable(!habilitar);
+        txtPrecioCompra.setDisable(!habilitar);
+        txtPrecioVenta.setDisable(!habilitar);
+        btnGuardar.setDisable(!habilitar);
+        btnCancelar.setDisable(!habilitar);
+    }
+
+    private void limpiarFormulario() {
+        medicamentoSeleccionado = null;
+        txtCodigoBarras.clear();
+        txtNombre.clear();
+        txtMarca.clear();
+        txtConcentracion.clear();
+        txtUbicacion.clear();
+        txtPresentacion.clear();
+        txtPrecioCompra.clear();
+        txtPrecioVenta.clear();
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String contenido) {
+        Alert alerta = new Alert(tipo);
+        alerta.setTitle(titulo);
+        alerta.setHeaderText(null);
+        alerta.setContentText(contenido);
+        alerta.showAndWait();
+    }
+
+    @FXML
+    public void irAVentas() {
+        cambiarVista("/com/example/farmatec/VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710);
+    }
+
+    @FXML
+    public void irACompras() {
+        cambiarVista("/com/example/farmatec/VistaRecepcionCompras.fxml", "FarmaTec - RecepciÃ³n de Compras", 1140, 710);
+    }
+
+    /**@FXML
+    public void irAAlertas() {
+        cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710);
+    }**/
+
+    private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource(fxml));
+            Stage stage = (Stage) tablaMedicamentos.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), ancho, alto));
+            stage.setTitle(titulo);
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\view\VistaLogin.java ===
+package com.example.farmatec.view;
+
+import com.example.farmatec.app.App;
+import com.example.farmatec.controller.ControladorLogin;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.stage.Stage;
+
+public class VistaLogin {
+
+    @FXML private ComboBox<String> cmbUsuario;
+    @FXML private PasswordField txtCredencial;
+    @FXML private Label lblMensajeError;
+
+    private final ControladorLogin controlador = new ControladorLogin();
+
+    @FXML
+    public void initialize() {
+        cmbUsuario.getItems().addAll(controlador.obtenerUsuarios());
+        cmbUsuario.setValue(ControladorLogin.USUARIO_POR_DEFECTO);
+        txtCredencial.setText(controlador.obtenerSugerencia(ControladorLogin.USUARIO_POR_DEFECTO));
+    }
+
+    @FXML
+    public void actualizarSugerenciaPass() {
+        lblMensajeError.setText("");
+        txtCredencial.setText(controlador.obtenerSugerencia(cmbUsuario.getValue()));
+    }
+
+    @FXML
+    public void iniciarSesion() {
+        String error = controlador.iniciarSesion(cmbUsuario.getValue(), txtCredencial.getText());
+        if (error != null) {
+            lblMensajeError.setText(error);
+            return;
+        }
+        abrirPuntoVenta();
+    }
+
+    private void abrirPuntoVenta() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    App.class.getResource("/com/example/farmatec/VistaPuntoVenta.fxml"));
+            Stage stage = (Stage) cmbUsuario.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), 1140, 710));
+            stage.setTitle("FarmaTec - Punto de Venta");
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            lblMensajeError.setText("Error al iniciar el mÃ³dulo de ventas: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\view\VistaPuntoVenta.java ===
+package com.example.farmatec.view;
+
+import com.example.farmatec.app.App;
+import com.example.farmatec.controller.ControladorVentas;
+import com.example.farmatec.model.Descuento;
+import com.example.farmatec.model.DetalleVenta;
+import com.example.farmatec.model.Lote;
+import com.example.farmatec.model.Venta;
+
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class VistaPuntoVenta {
+    public String inputCodigo;
+
+    @FXML private Label lblCajero;
+    @FXML private Label lblPromocionesActivas;
+    @FXML private HBox boxAlertaCaducado;
+    @FXML private Label lblMensajeCaducado;
+
+    @FXML private TextField txtCodigoONombre;
+    @FXML private Label lblFefoProducto;
+    @FXML private Label lblFefoLoteUbicacion;
+    @FXML private Label lblFefoCaducidadStock;
+
+    @FXML private TableView<DetalleVenta> tblCarrito;
+    @FXML private TableColumn<DetalleVenta, String> colMedicamento;
+    @FXML private TableColumn<DetalleVenta, String> colLote;
+    @FXML private TableColumn<DetalleVenta, String> colCantidad;
+    @FXML private TableColumn<DetalleVenta, String> colPrecioUnit;
+    @FXML private TableColumn<DetalleVenta, String> colSubtotal;
+
+    @FXML private Label lblTotal;
+    @FXML private TextField txtEfectivo;
+    @FXML private Label lblCambio;
+
+    private final ControladorVentas controladorVentas = new ControladorVentas();
+    private final ObservableList<DetalleVenta> carrito = FXCollections.observableArrayList();
+    private List<Descuento> promocionesActivas = new ArrayList<>();
+    private Lote loteRechazadoActual;
+
+    @FXML
+    public void initialize() {
+        String nombreCajero = controladorVentas.obtenerNombreCajeroActual();
+        if (nombreCajero != null) {
+            lblCajero.setText(nombreCajero);
+        }
+
+        colMedicamento.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreMedicamento()));
+        colLote.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNumeroLote()));
+        colCantidad.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getCantidad())));
+        colPrecioUnit.setCellValueFactory(c -> new SimpleStringProperty(String.format("$%.2f", c.getValue().getPrecioUnitario())));
+        colSubtotal.setCellValueFactory(c -> new SimpleStringProperty(String.format("$%.2f", c.getValue().getSubtotal())));
+
+        tblCarrito.setItems(carrito);
+        txtEfectivo.textProperty().addListener((obs, ant, act) -> calcularCambio());
+
+        promocionesActivas = controladorVentas.obtenerPromocionesActivas();
+        mostrarRecordatorioPromociones(promocionesActivas);
+    }
+
+    public void buscarUbicacionPorNombre(String nombre) {
+        if (nombre == null || nombre.isBlank()) {
+            mostrarAlerta(Alert.AlertType.INFORMATION, "BÃºsqueda", "Escriba el nombre o cÃ³digo del medicamento.");
+            return;
+        }
+
+        Lote lote = controladorVentas.procesarLecturaVenta(nombre);
+        if (lote == null) {
+            lote = controladorVentas.consultarUbicacionYSugerirFEFO(nombre);
+        }
+
+        if (lote == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "No encontrado", "No hay lotes vigentes para: " + nombre);
+        } else if (!controladorVentas.esLoteAptoParaVenta(lote)) {
+            this.loteRechazadoActual = lote;
+            mostrarAlertaRestrictiva();
+        } else {
+            cerrarAlertaCaducado();
+            mostrarLoteSugerido(lote);
+        }
+    }
+
+
+
+    @FXML
+    public void capturarCodigoBarras() {
+        this.inputCodigo = txtCodigoONombre.getText() == null ? "" : txtCodigoONombre.getText().trim();
+        if (inputCodigo.isEmpty()) return;
+
+        Lote lote = controladorVentas.procesarLecturaVenta(inputCodigo);
+        if (lote == null) {
+            lote = controladorVentas.consultarUbicacionYSugerirFEFO(inputCodigo);
+        }
+
+        if (lote == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Sin existencias",
+                    "No se encontrÃ³ el medicamento o no tiene stock disponible.");
+            return;
+        }
+
+        if (!controladorVentas.esLoteAptoParaVenta(lote)) {
+            this.loteRechazadoActual = lote;
+            mostrarAlertaRestrictiva();
+            txtCodigoONombre.clear();
+            return;
+        }
+
+        cerrarAlertaCaducado();
+        mostrarLoteSugerido(lote);
+        agregarLoteAlCarrito(lote);
+        txtCodigoONombre.clear();
+    }
+
+    public void mostrarLoteSugerido(Lote lote) {
+        if (lote == null) return;
+        lblFefoProducto.setText("Producto: " + lote.getNombreMedicamento());
+        lblFefoLoteUbicacion.setText("Tomar Lote: " + lote.getNumeroLote() + "   |   UbicaciÃ³n: " + lote.getUbicacionMedicamento());
+        lblFefoCaducidadStock.setText("Caducidad: " + lote.getFechaCaducidad() + " (" + lote.getDiasRestantes() + " dÃ­as)   |   Stock lote: " + lote.getCantidad() + " pz");
+    }
+
+    public void mostrarAlertaRestrictiva() {
+        if (loteRechazadoActual != null) {
+            lblMensajeCaducado.setText("VENTA BLOQUEADA: El lote " + loteRechazadoActual.getNumeroLote()
+                    + " (" + loteRechazadoActual.getNombreMedicamento() + ") venciÃ³ el " + loteRechazadoActual.getFechaCaducidad()
+                    + ". RetÃ­relo del anaquel para baja por merma.");
+        } else {
+            lblMensajeCaducado.setText("VENTA BLOQUEADA: El lote seleccionado estÃ¡ caducado. RetÃ­relo del anaquel para baja por merma.");
+        }
+        boxAlertaCaducado.setVisible(true);
+        boxAlertaCaducado.setManaged(true);
+    }
+
+    public void mostrarRecordatorioPromociones(List<Descuento> activos) {
+        if (activos == null || activos.isEmpty()) {
+            lblPromocionesActivas.setText("Sin descuentos activos hoy.");
+        } else {
+            String resumen = String.join("   |   ",
+                    activos.stream().map(Descuento::getDescripcionLote).toList());
+            lblPromocionesActivas.setText(resumen);
+        }
+    }
+
+    private void agregarLoteAlCarrito(Lote lote) {
+        for (DetalleVenta item : carrito) {
+            if (item.getIdLote() == lote.getIdLote()) {
+                if (item.getCantidad() + 1 > lote.getCantidad()) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Stock mÃ¡ximo",
+                            "El lote " + lote.getNumeroLote() + " solo tiene " + lote.getCantidad() + " unidades disponibles.");
+                    return;
+                }
+                item.setCantidad(item.getCantidad() + 1);
+                tblCarrito.refresh();
+                actualizarTotales();
+                return;
+            }
+        }
+
+        double precioFinal = lote.getPrecioVentaBase();
+        String etiquetaNombre = lote.getNombreMedicamento();
+
+        Optional<Descuento> promo = controladorVentas.obtenerDescuentoLote(lote.getIdLote(), promocionesActivas);
+        if (promo.isPresent()) {
+            precioFinal = promo.get().aplicarDescuento(precioFinal);
+            etiquetaNombre += " (-" + (int) promo.get().getPorcentaje() + "%)";
+        }
+
+        DetalleVenta nuevo = new DetalleVenta(0, 0, lote.getIdLote(), 1, precioFinal);
+        nuevo.setNombreMedicamento(etiquetaNombre);
+        nuevo.setNumeroLote(lote.getNumeroLote());
+        carrito.add(nuevo);
+        actualizarTotales();
+    }
+
+    // onAction del FXML
+    @FXML
+    public void buscarUbicacionPorNombre() {
+        this.inputCodigo = txtCodigoONombre.getText() == null ? "" : txtCodigoONombre.getText().trim();
+        buscarUbicacionPorNombre(this.inputCodigo);
+    }
+
+    @FXML
+    public void quitarItemSeleccionado() {
+        DetalleVenta sel = tblCarrito.getSelectionModel().getSelectedItem();
+        if (sel != null) {
+            carrito.remove(sel);
+            actualizarTotales();
+        }
+    }
+
+    @FXML
+    public void confirmarCobroVenta() {
+        if (carrito.isEmpty()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Carrito vacÃ­o", "Agregue al menos un medicamento antes de cobrar.");
+            return;
+        }
+
+        double total = calcularTotalCarrito();
+        if (!txtEfectivo.getText().isBlank()) {
+            try {
+                double recibido = Double.parseDouble(txtEfectivo.getText().trim());
+                if (recibido < total) {
+                    mostrarAlerta(Alert.AlertType.WARNING, "Efectivo insuficiente", "El monto recibido es menor al total a pagar.");
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Monto invÃ¡lido", "Ingrese un valor numÃ©rico vÃ¡lido en efectivo recibido.");
+                return;
+            }
+        }
+
+        Venta venta = new Venta();
+        venta.setIdSesion(controladorVentas.obtenerIdSesionActual());
+
+        boolean ok = controladorVentas.confirmarCobro(venta, new ArrayList<>(carrito));
+        if (ok) {
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Venta Registrada",
+                    String.format("Cobro completado por $%.2f.\nInventario actualizado correctamente.", total));
+            cancelarVenta();
+            promocionesActivas = controladorVentas.obtenerPromocionesActivas();
+            mostrarRecordatorioPromociones(promocionesActivas);
+        } else {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error en Venta", "No se pudo completar la operaciÃ³n.");
+        }
+    }
+
+    @FXML
+    public void cancelarVenta() {
+        carrito.clear();
+        txtEfectivo.clear();
+        loteRechazadoActual = null;
+        lblFefoProducto.setText("Producto: Esperando lectura...");
+        lblFefoLoteUbicacion.setText("Tomar Lote: â€”  |  UbicaciÃ³n: â€”");
+        lblFefoCaducidadStock.setText("Caducidad: â€”  |  Disponibles en lote: â€”");
+        cerrarAlertaCaducado();
+        actualizarTotales();
+        txtCodigoONombre.requestFocus();
+    }
+
+    @FXML
+    public void cerrarAlertaCaducado() {
+        loteRechazadoActual = null;
+        boxAlertaCaducado.setVisible(false);
+        boxAlertaCaducado.setManaged(false);
+    }
+
+    private double calcularTotalCarrito() {
+        return carrito.stream().mapToDouble(DetalleVenta::getSubtotal).sum();
+    }
+
+    private void actualizarTotales() {
+        lblTotal.setText(String.format("$%.2f", calcularTotalCarrito()));
+        calcularCambio();
+    }
+
+    private void calcularCambio() {
+        double total = calcularTotalCarrito();
+        try {
+            double efectivo = Double.parseDouble(txtEfectivo.getText().trim());
+            lblCambio.setText(String.format("$%.2f", Math.max(0.0, efectivo - total)));
+        } catch (Exception e) {
+            lblCambio.setText("$0.00");
+        }
+    }
+
+    @FXML public void irAInventario() { cambiarVista("/com/example/farmatec/VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
+    @FXML public void irACompras() { cambiarVista("/com/example/farmatec/VistaRecepcionCompras.fxml", "FarmaTec - RecepciÃ³n de Compras", 1140, 710); }
+    //@FXML public void irAAlertas() { cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
+
+    @FXML
+    public void cerrarSesion() {
+        controladorVentas.cerrarSesion();
+        cambiarVista("/com/example/farmatec/VistaLogin.fxml", "FarmaTec - Iniciar SesiÃ³n", 860, 500);
+    }
+
+    private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource(fxml));
+            Stage stage = (Stage) tblCarrito.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), ancho, alto));
+            stage.setTitle(titulo);
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
+    }
+}
+=== C:\Users\leons\IdeaProjects\FarmaTec\src\main\java\com\example\farmatec\view\VistaRecepcionCompras.java ===
+package com.example.farmatec.view;
+
+import com.example.farmatec.app.App;
+import com.example.farmatec.controller.ControladorInventario;
+import com.example.farmatec.model.Lote;
+import com.example.farmatec.model.Medicamento;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
+import javafx.stage.Stage;
+
+public class VistaRecepcionCompras {
+
+    @FXML private TextField txtCodigoBarras;
+    @FXML private Label lblEstadoProducto;
+
+    @FXML private TextField txtMarca;
+    @FXML private TextField txtNombre;
+    @FXML private TextField txtConcentracion;
+    @FXML private TextField txtPresentacion;
+    @FXML private TextField txtPrecioCompra;
+    @FXML private TextField txtPrecioVenta;
+    @FXML private TextField txtUbicacion;
+
+    @FXML private TextField txtNumeroLote;
+    @FXML private DatePicker dpFechaCaducidad;
+    @FXML private TextField txtCantidad;
+    @FXML private Label lblSugerenciaDemanda;
+
+    @FXML private TableView<Lote> tblIngresos;
+    @FXML private TableColumn<Lote, String> colCodigo;
+    @FXML private TableColumn<Lote, String> colMedicamento;
+    @FXML private TableColumn<Lote, String> colLote;
+    @FXML private TableColumn<Lote, String> colCaducidad;
+    @FXML private TableColumn<Lote, String> colCantidad;
+    @FXML private TableColumn<Lote, String> colUbicacion;
+
+    private final ControladorInventario controladorInventario = new ControladorInventario();
+    private final ObservableList<Lote> historialSesion = FXCollections.observableArrayList();
+
+    private Medicamento medicamentoActual;
+    private String ultimoCodigoBuscado = "";
+
+    @FXML
+    public void initialize() {
+        colCodigo.setCellValueFactory(c -> new SimpleStringProperty(ultimoCodigoBuscado));
+        colMedicamento.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreMedicamento()));
+        colLote.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNumeroLote()));
+        colCaducidad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFechaCaducidad().toString()));
+        colCantidad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCantidad() + " pz"));
+        colUbicacion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getUbicacionMedicamento()));
+
+        tblIngresos.setItems(historialSesion);
+    }
+
+    @FXML
+    public void capturarCodigoIngreso() {
+        String codigo = txtCodigoBarras.getText() == null ? "" : txtCodigoBarras.getText().trim();
+        if (codigo.isEmpty()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "CÃ³digo requerido", "Escanee o escriba un cÃ³digo de barras vÃ¡lido.");
+            return;
+        }
+
+        medicamentoActual = controladorInventario.buscarMedicamentoPorCodigo(codigo);
+        if (medicamentoActual != null) {
+            lblEstadoProducto.setText("âœ“ Producto en CatÃ¡logo (Solo sumar lote)");
+            lblEstadoProducto.setStyle("-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 8;");
+
+            txtMarca.setText(medicamentoActual.getMarca());
+            txtNombre.setText(medicamentoActual.getNombre());
+            txtConcentracion.setText(medicamentoActual.getConcentracion());
+            txtPresentacion.setText(medicamentoActual.getPresentacion());
+            txtPrecioCompra.setText(String.valueOf(medicamentoActual.getPrecioCompra()));
+            txtPrecioVenta.setText(String.valueOf(medicamentoActual.getPrecioVenta()));
+            txtUbicacion.setText(medicamentoActual.getUbicacion());
+
+            setCamposMedicamentoEditables(false);
+            lblSugerenciaDemanda.setText("Demanda: " + controladorInventario.verificarDemandaCompra(medicamentoActual.getIdMedicamento()));
+            txtNumeroLote.requestFocus();
+        } else {
+            mostrarFormularioProductoNuevo();
+        }
+    }
+
+    public void mostrarFormularioProductoNuevo() {
+        medicamentoActual = null;
+        lblEstadoProducto.setText("âš  Producto Nuevo: Complete datos del medicamento");
+        lblEstadoProducto.setStyle("-fx-background-color: #CC883A; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 8;");
+
+        txtMarca.clear();
+        txtNombre.clear();
+        txtConcentracion.clear();
+        txtPresentacion.clear();
+        txtPrecioCompra.clear();
+        txtPrecioVenta.clear();
+        txtUbicacion.clear();
+
+        setCamposMedicamentoEditables(true);
+        lblSugerenciaDemanda.setText("Producto sin registro previo. Complete los datos del medicamento y del lote.");
+        txtMarca.requestFocus();
+    }
+
+    @FXML
+    public void capturarDatosLote() {
+        String codigo = txtCodigoBarras.getText() == null ? "" : txtCodigoBarras.getText().trim();
+        if (codigo.isEmpty()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Falta cÃ³digo", "Ingrese el cÃ³digo de barras del producto.");
+            return;
+        }
+
+        try {
+            Medicamento med = (medicamentoActual != null) ? medicamentoActual : new Medicamento(
+                    0,
+                    codigo,
+                    txtMarca.getText().trim(),
+                    txtNombre.getText().trim(),
+                    txtConcentracion.getText().trim(),
+                    txtPresentacion.getText().trim(),
+                    Double.parseDouble(txtPrecioCompra.getText().trim()),
+                    Double.parseDouble(txtPrecioVenta.getText().trim()),
+                    txtUbicacion.getText().trim()
+            );
+
+            Lote lote = new Lote();
+            lote.setNumeroLote(txtNumeroLote.getText() == null ? "" : txtNumeroLote.getText().trim());
+            lote.setFechaCaducidad(dpFechaCaducidad.getValue());
+            lote.setCantidad(Integer.parseInt(txtCantidad.getText().trim()));
+
+            boolean guardado = controladorInventario.registrarIngresoCompra(med, lote);
+            if (guardado) {
+                ultimoCodigoBuscado = codigo;
+                lote.setNombreMedicamento(med.getNombre() + " " + med.getConcentracion());
+                lote.setUbicacionMedicamento(med.getUbicacion());
+                historialSesion.add(0, lote);
+
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Ingreso Registrado",
+                        "Lote " + lote.getNumeroLote() + " registrado correctamente en el inventario.");
+                cancelarCaptura();
+            } else {
+                mostrarAlerta(Alert.AlertType.ERROR, "Datos Incompletos",
+                        "No se pudo guardar: verifique que todos los campos obligatorios estÃ©n llenos y que la fecha de caducidad sea futura.");
+            }
+        } catch (NumberFormatException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Formato InvÃ¡lido",
+                    "Precio de compra, precio de venta y cantidad deben ser valores numÃ©ricos vÃ¡lidos.");
+        }
+    }
+
+    @FXML
+    public void cancelarCaptura() {
+        medicamentoActual = null;
+        txtCodigoBarras.clear();
+        txtMarca.clear();
+        txtNombre.clear();
+        txtConcentracion.clear();
+        txtPresentacion.clear();
+        txtPrecioCompra.clear();
+        txtPrecioVenta.clear();
+        txtUbicacion.clear();
+        txtNumeroLote.clear();
+        dpFechaCaducidad.setValue(null);
+        txtCantidad.clear();
+        setCamposMedicamentoEditables(true);
+        lblEstadoProducto.setText("Esperando lectura de cÃ³digo...");
+        lblEstadoProducto.setStyle("-fx-background-color: #CC883A; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 8;");
+        lblSugerenciaDemanda.setText("EvaluaciÃ³n de demanda: Verifique el cÃ³digo para revisar stock actual.");
+        txtCodigoBarras.requestFocus();
+    }
+
+    private void setCamposMedicamentoEditables(boolean editable) {
+        txtMarca.setEditable(editable);
+        txtNombre.setEditable(editable);
+        txtConcentracion.setEditable(editable);
+        txtPresentacion.setEditable(editable);
+        txtPrecioCompra.setEditable(editable);
+        txtPrecioVenta.setEditable(editable);
+        txtUbicacion.setEditable(editable);
+    }
+
+    @FXML public void irAVentas() { cambiarVista("/com/example/farmatec/VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710); }
+    @FXML public void irAInventario() { cambiarVista("/com/example/farmatec/VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
+    @FXML public void irAAlertas() { cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
+    @FXML public void volverAlMenu() { cambiarVista("/com/example/farmatec/VistaMenuPrincipal.fxml", "FarmaTec - Panel Principal", 1040, 680); }
+
+    private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
+        try {
+            FXMLLoader loader = new FXMLLoader(App.class.getResource(fxml));
+            Stage stage = (Stage) txtCodigoBarras.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), ancho, alto));
+            stage.setTitle(titulo);
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
+    }
+}
