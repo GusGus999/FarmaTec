@@ -1,4 +1,4 @@
-package com.example.farmatec.model;
+package com.example.farmatec.modelo;
 
 public class DetalleVenta {
     private int idDetalle;
@@ -9,6 +9,8 @@ public class DetalleVenta {
      
     private String nombreMedicamento;
     private String numeroLote;
+
+    private int stockMaximoLote; // no persiste
 
     public DetalleVenta() {}
 
@@ -44,4 +46,7 @@ public class DetalleVenta {
 
     public String getNumeroLote() { return numeroLote; }
     public void setNumeroLote(String numeroLote) { this.numeroLote = numeroLote; }
+
+    public int getStockMaximoLote() { return stockMaximoLote; }
+    public void setStockMaximoLote(int stockMaximoLote) { this.stockMaximoLote = stockMaximoLote;}
 }

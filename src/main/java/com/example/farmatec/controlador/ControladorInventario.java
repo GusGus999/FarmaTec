@@ -1,10 +1,10 @@
-package com.example.farmatec.controller;
+package com.example.farmatec.controlador;
 
-import com.example.farmatec.model.Lote;
-import com.example.farmatec.model.Medicamento;
-import com.example.farmatec.model.Sesion;
-import com.example.farmatec.service.ServicioAutenticacion;
-import com.example.farmatec.service.ServicioInventario;
+import com.example.farmatec.modelo.Lote;
+import com.example.farmatec.modelo.Medicamento;
+import com.example.farmatec.modelo.Sesion;
+import com.example.farmatec.servicio.ServicioAutenticacion;
+import com.example.farmatec.servicio.ServicioInventario;
 
 import java.time.LocalDateTime;
 import java.util.List;

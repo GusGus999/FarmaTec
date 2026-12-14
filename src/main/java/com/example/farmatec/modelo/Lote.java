@@ -1,4 +1,4 @@
-package com.example.farmatec.model;
+package com.example.farmatec.modelo;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;

@@ -1,4 +1,4 @@
-package com.example.farmatec.model;
+package com.example.farmatec.modelo;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;

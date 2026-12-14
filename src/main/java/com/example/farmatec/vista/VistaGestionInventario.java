@@ -1,8 +1,8 @@
-package com.example.farmatec.view;
+package com.example.farmatec.vista;
 
 import com.example.farmatec.app.App;
-import com.example.farmatec.controller.ControladorInventario;
-import com.example.farmatec.model.Medicamento;
+import com.example.farmatec.controlador.ControladorInventario;
+import com.example.farmatec.modelo.Medicamento;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -16,7 +16,6 @@ import javafx.stage.Stage;
 import java.util.List;
 
 public class VistaGestionInventario {
-
     @FXML private Label lblNombreUsuario;
     @FXML private TextField txtBuscador;
     @FXML private Label lblContador;

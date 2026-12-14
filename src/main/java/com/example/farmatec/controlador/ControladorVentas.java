@@ -1,13 +1,14 @@
-package com.example.farmatec.controller;
+package com.example.farmatec.controlador;
 
-import com.example.farmatec.model.Descuento;
-import com.example.farmatec.model.DetalleVenta;
-import com.example.farmatec.model.Lote;
-import com.example.farmatec.model.Sesion;
-import com.example.farmatec.model.Venta;
-import com.example.farmatec.service.ServicioAutenticacion;
-import com.example.farmatec.service.ServicioVentas;
-import com.example.farmatec.service.ValidadorCaducidad;
+import com.example.farmatec.modelo.Descuento;
+import com.example.farmatec.modelo.DetalleVenta;
+import com.example.farmatec.modelo.Lote;
+import com.example.farmatec.modelo.Medicamento;
+import com.example.farmatec.modelo.Sesion;
+import com.example.farmatec.modelo.Venta;
+import com.example.farmatec.servicio.ServicioAutenticacion;
+import com.example.farmatec.servicio.ServicioVentas;
+import com.example.farmatec.servicio.ValidadorCaducidad;
 
 import java.util.List;
 import java.util.Optional;
@@ -31,6 +32,20 @@ public class ControladorVentas {
         return servicioVentas.procesarLecturaPorCodigo(codigoBarras.trim());
     }
 
+    public List<Medicamento> buscarSugerencias(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return List.of();
+        }
+        return servicioVentas.buscarSugerencias(texto.trim());
+    }
+
+    public Lote procesarSeleccionMedicamento(Medicamento med) {
+        if (med == null) {
+            return null;
+        }
+        return servicioVentas.procesarSeleccionMedicamento(med.getIdMedicamento());
+    }
+
     public boolean confirmarCobro(Venta venta, List<DetalleVenta> detalles) {
         if (venta == null || detalles == null || detalles.isEmpty()) {
             return false;
@@ -50,9 +65,7 @@ public class ControladorVentas {
         if (promocionesActivas == null) {
             return Optional.empty();
         }
-        return promocionesActivas.stream()
-                .filter(d -> d.getIdLote() == idLote)
-                .findFirst();
+        return promocionesActivas.stream().filter(d -> d.getIdLote() == idLote).findFirst();
     }
 
     public String obtenerNombreCajeroActual() {

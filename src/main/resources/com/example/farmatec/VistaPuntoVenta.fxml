@@ -3,7 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane prefHeight="710.0" prefWidth="1140.0" styleClass="app-root" stylesheets="@/com/example/farmatec/style/Style.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.farmatec.view.VistaPuntoVenta">
+<BorderPane prefHeight="710.0" prefWidth="1140.0" styleClass="app-root" stylesheets="@/com/example/farmatec/style/Style.css" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.farmatec.vista.VistaPuntoVenta">
 
     <top>
         <VBox>
@@ -15,7 +15,7 @@
                 <Button onAction="#irAInventario" styleClass="nav-btn" text="Inventario" />
                 <Button onAction="#irACompras" styleClass="nav-btn" text="Recepción Compras" />
                 <!-- Agregar al botón cuando se realice lo de promociones: onAction="#irAAlertas" -->
-                <Button styleClass="nav-btn" text="Alertas y Remates" />
+                <Button styleClass="nav-btn" text="Alertas y Promociones" />
 
                 <Region HBox.hgrow="ALWAYS" />
                 <Label fx:id="lblCajero" styleClass="navbar-user" text="Caja Activa" />
@@ -32,7 +32,7 @@
     <center>
         <VBox spacing="14.0" styleClass="content-wrapper-compact">
             <HBox fx:id="boxAlertaCaducado" alignment="CENTER_LEFT" managed="false" spacing="12.0" styleClass="alert-danger" visible="false">
-                <Label fx:id="lblMensajeCaducado" styleClass="alert-danger-text" text="⛔ VENTA BLOQUEADA: Medicamento caducado." wrapText="true" HBox.hgrow="ALWAYS" />
+                <Label fx:id="lblMensajeCaducado" styleClass="alert-danger-text" text="VENTA BLOQUEADA: Medicamento caducado." wrapText="true" HBox.hgrow="ALWAYS" />
                 <Button onAction="#cerrarAlertaCaducado" styleClass="btn-light-danger" text="Entendido" />
             </HBox>
 
@@ -40,7 +40,7 @@
                 <VBox prefHeight="124.0" prefWidth="706.0" spacing="8.0" styleClass="toolbar-olive-lg" HBox.hgrow="ALWAYS">
                     <Label styleClass="toolbar-label-lg" text="Escanear Código de Barras o Buscar Medicamento:" />
                     <HBox spacing="8.0">
-                        <TextField fx:id="txtCodigoONombre" onAction="#capturarCodigoBarras" promptText="Ej. 7501008491234 o Paracetamol..." styleClass="input-search" HBox.hgrow="ALWAYS" />
+                        <TextField fx:id="txtCodigoONombre" onAction="#capturarCodigoBarras" promptText="Buscar Medicamento Por Nombre o Código..." styleClass="input-search" HBox.hgrow="ALWAYS" />
                         <Button onAction="#capturarCodigoBarras" styleClass="btn-primary" text="+ Agregar" />
                         <Button onAction="#buscarUbicacionPorNombre" styleClass="btn-warning" text="Ver Ubicación" />
                     </HBox>
@@ -61,17 +61,18 @@
             <HBox spacing="18.0" VBox.vgrow="ALWAYS">
                 <VBox prefHeight="442.0" prefWidth="739.0" spacing="8.0" styleClass="card-rounded-lg" HBox.hgrow="ALWAYS">
                     <HBox alignment="CENTER_LEFT">
-                        <Label styleClass="section-title" text="Detalle de Venta Actual" />
+                        <Label prefHeight="21.0" prefWidth="260.0" styleClass="section-title" text="Detalle de Venta - Carrito" />
                         <Region HBox.hgrow="ALWAYS" />
                         <Button onAction="#quitarItemSeleccionado" styleClass="btn-danger-outline" text="Quitar seleccionado" />
                     </HBox>
                     <TableView fx:id="tblCarrito" prefHeight="374.0" prefWidth="676.0" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="colMedicamento" prefWidth="240.0" text="Medicamento" />
-                            <TableColumn fx:id="colLote" prefWidth="135.0" text="Lote" />
-                            <TableColumn fx:id="colCantidad" prefWidth="75.0" text="Cant." />
-                            <TableColumn fx:id="colPrecioUnit" prefWidth="115.0" text="Precio Unit." />
-                            <TableColumn fx:id="colSubtotal" prefWidth="115.0" text="Subtotal" />
+                            <TableColumn fx:id="colMedicamento" prefWidth="200.0" text="Medicamento" />
+                            <TableColumn fx:id="colLote" prefWidth="110.0" text="Lote" />
+                            <TableColumn fx:id="colCantidad" prefWidth="55.0" text="Cantidad" />
+                            <TableColumn fx:id="colAcciones" prefWidth="80.0" sortable="false" text="Acciones" />
+                            <TableColumn fx:id="colPrecioUnit" prefWidth="100.0" text="Precio Unit." />
+                            <TableColumn fx:id="colSubtotal" prefWidth="100.0" text="Subtotal" />
                         </columns>
                     </TableView>
                 </VBox>

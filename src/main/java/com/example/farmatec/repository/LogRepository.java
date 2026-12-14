@@ -1,6 +1,7 @@
 package com.example.farmatec.repository;
 
-import com.example.farmatec.model.RegistroTransaccion;
+import com.example.farmatec.configuracion.ConexionBD;
+import com.example.farmatec.modelo.RegistroTransaccion;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;

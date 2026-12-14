@@ -1,6 +1,7 @@
 package com.example.farmatec.repository;
 
-import com.example.farmatec.model.Medicamento;
+import com.example.farmatec.configuracion.ConexionBD;
+import com.example.farmatec.modelo.Medicamento;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -88,6 +89,32 @@ public class MedicamentoRepository {
             e.printStackTrace();
         }
         return null;
+    }
+
+    public List<Medicamento> buscarPorNombreOMarca(String criterio, int limite) {
+        String sql = "SELECT * FROM MEDICAMENTO WHERE LOWER(nombre) LIKE ? OR LOWER(marca) LIKE ? ORDER BY nombre LIMIT ?";
+        String patron = "%" + criterio.toLowerCase() + "%";
+        List<Medicamento> resultados = new ArrayList<>();
+
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, patron);
+            ps.setString(2, patron);
+            ps.setInt(3, limite);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    resultados.add(new Medicamento(
+                            rs.getInt("id_medicamento"), rs.getString("codigo_barras"),
+                            rs.getString("marca"), rs.getString("nombre"),
+                            rs.getString("concentracion"), rs.getString("presentacion"),
+                            rs.getDouble("precio_compra"), rs.getDouble("precio_venta"),
+                            rs.getString("ubicacion")));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return resultados;
     }
 
     private Medicamento mapearMedicamento(ResultSet rs) throws SQLException {

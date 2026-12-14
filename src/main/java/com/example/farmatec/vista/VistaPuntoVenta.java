@@ -1,31 +1,39 @@
-package com.example.farmatec.view;
+package com.example.farmatec.vista;
 
 import com.example.farmatec.app.App;
-import com.example.farmatec.controller.ControladorVentas;
-import com.example.farmatec.model.Descuento;
-import com.example.farmatec.model.DetalleVenta;
-import com.example.farmatec.model.Lote;
-import com.example.farmatec.model.Venta;
+import com.example.farmatec.controlador.ControladorVentas;
+import com.example.farmatec.modelo.Descuento;
+import com.example.farmatec.modelo.DetalleVenta;
+import com.example.farmatec.modelo.Lote;
+import com.example.farmatec.modelo.Medicamento;
+import com.example.farmatec.modelo.Venta;
 
+import javafx.animation.PauseTransition;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Bounds;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
+import javafx.stage.Popup;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class VistaPuntoVenta {
+    private static final int MAX_SUGERENCIAS_VISIBLES = 8;
+    private static final double ALTO_FILA_SUGERENCIA = 28;
+
     public String inputCodigo;
 
     @FXML private Label lblCajero;
@@ -44,6 +52,7 @@ public class VistaPuntoVenta {
     @FXML private TableColumn<DetalleVenta, String> colCantidad;
     @FXML private TableColumn<DetalleVenta, String> colPrecioUnit;
     @FXML private TableColumn<DetalleVenta, String> colSubtotal;
+    @FXML private TableColumn<DetalleVenta, Void> colAcciones;
 
     @FXML private Label lblTotal;
     @FXML private TextField txtEfectivo;
@@ -53,6 +62,11 @@ public class VistaPuntoVenta {
     private final ObservableList<DetalleVenta> carrito = FXCollections.observableArrayList();
     private List<Descuento> promocionesActivas = new ArrayList<>();
     private Lote loteRechazadoActual;
+
+    private final Popup popupSugerencias = new Popup();
+    private final ListView<Medicamento> listaSugerencias = new ListView<>();
+    private final PauseTransition retardoBusqueda = new PauseTransition(Duration.millis(120));
+    private boolean limpiandoBusqueda = false;
 
     @FXML
     public void initialize() {
@@ -68,10 +82,222 @@ public class VistaPuntoVenta {
         colSubtotal.setCellValueFactory(c -> new SimpleStringProperty(String.format("$%.2f", c.getValue().getSubtotal())));
 
         tblCarrito.setItems(carrito);
+        configurarColAcciones();
         txtEfectivo.textProperty().addListener((obs, ant, act) -> calcularCambio());
 
         promocionesActivas = controladorVentas.obtenerPromocionesActivas();
         mostrarRecordatorioPromociones(promocionesActivas);
+
+        configurarAutocompletado();
+    }
+
+    /**
+     * Configura la columna de acciones con los botones [-] y [+].
+     * Cada botón opera sobre la fila correspondiente usando el idLote (no idMedicamento)
+     * para respetar que un mismo medicamento puede estar en varios lotes.
+     */
+    private void configurarColAcciones() {
+        colAcciones.setCellFactory(col -> new TableCell<DetalleVenta, Void>() {
+
+            private final Button btnMenos = new Button("−");
+            private final Button btnMas   = new Button("+");
+            private final HBox contenedor = new HBox(6, btnMenos, btnMas);
+
+            {
+                contenedor.setAlignment(Pos.CENTER);
+                btnMenos.getStyleClass().add("btn-cantidad-menos");
+                btnMas.getStyleClass().add("btn-cantidad-mas");
+                btnMenos.setFocusTraversable(false);
+                btnMas.setFocusTraversable(false);
+
+                btnMenos.setOnAction(e -> {
+                    DetalleVenta d = detalleDeFilaActual();
+                    if (d != null) decrementarCantidad(d);
+                });
+                btnMas.setOnAction(e -> {
+                    DetalleVenta d = detalleDeFilaActual();
+                    if (d != null) incrementarCantidad(d);
+                });
+            }
+
+            /** Obtiene el DetalleVenta asociado a la celda actual de forma segura. */
+            private DetalleVenta detalleDeFilaActual() {
+                int idx = getIndex();
+                if (idx < 0 || idx >= getTableView().getItems().size()) return null;
+                return getTableView().getItems().get(idx);
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty) {
+                    setGraphic(null);
+                    return;
+                }
+                DetalleVenta d = detalleDeFilaActual();
+                if (d != null) {
+                    // Deshabilita el [+] si ya se alcanzó el stock del lote
+                    btnMas.setDisable(d.getCantidad() >= d.getStockMaximoLote());
+                }
+                setGraphic(contenedor);
+            }
+        });
+    }
+
+    /**
+     * Incrementa en 1 la cantidad del detalle. Valida contra el stock máximo del lote.
+     * Es independiente por fila, por lo que respeta múltiples lotes del mismo medicamento.
+     */
+    private void incrementarCantidad(DetalleVenta detalle) {
+        if (detalle.getCantidad() + 1 > detalle.getStockMaximoLote()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Stock máximo alcanzado",
+                    "El lote " + detalle.getNumeroLote()
+                            + " solo tiene " + detalle.getStockMaximoLote() + " unidades disponibles.");
+            return;
+        }
+        detalle.setCantidad(detalle.getCantidad() + 1);
+        tblCarrito.refresh();
+        actualizarTotales();
+    }
+
+    /**
+     * Decrementa en 1 la cantidad del detalle. Si la cantidad llega a 1,
+     * se elimina la fila completa del carrito (comportamiento pedido).
+     */
+    private void decrementarCantidad(DetalleVenta detalle) {
+        if (detalle.getCantidad() <= 1) {
+            carrito.remove(detalle);
+        } else {
+            detalle.setCantidad(detalle.getCantidad() - 1);
+        }
+        tblCarrito.refresh();
+        actualizarTotales();
+    }
+
+
+
+    private void configurarAutocompletado() {
+        listaSugerencias.setFixedCellSize(ALTO_FILA_SUGERENCIA);
+        listaSugerencias.setFocusTraversable(false);
+        listaSugerencias.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(Medicamento m, boolean vacio) {
+                super.updateItem(m, vacio);
+                if (vacio || m == null) {
+                    setText(null);
+                    return;
+                }
+                setText(Stream.of(m.getNombre(), m.getConcentracion(), m.getMarca(), m.getPresentacion())
+                        .filter(s -> s != null && !s.isBlank())
+                        .map(String::trim)
+                        .collect(Collectors.joining("  ·  ")));
+            }
+        });
+
+        popupSugerencias.getContent().add(listaSugerencias);
+        popupSugerencias.setAutoHide(true);
+        popupSugerencias.setConsumeAutoHidingEvents(false);
+
+        Runnable seleccionar = () -> {
+            Medicamento elegido = listaSugerencias.getSelectionModel().getSelectedItem();
+            if (elegido == null) return;
+
+            popupSugerencias.hide();
+            limpiandoBusqueda = true;
+            txtCodigoONombre.clear();
+            limpiandoBusqueda = false;
+            txtCodigoONombre.requestFocus();
+
+            agregarSugerenciaSeleccionada(elegido);
+        };
+        listaSugerencias.setOnMouseClicked(e -> seleccionar.run());
+
+        txtCodigoONombre.textProperty().addListener((obs, anterior, texto) -> {
+            if (limpiandoBusqueda) return;
+
+            retardoBusqueda.setOnFinished(e -> {
+                if (texto == null || texto.isBlank() || txtCodigoONombre.getScene() == null) {
+                    popupSugerencias.hide();
+                    return;
+                }
+                List<Medicamento> resultados = controladorVentas.buscarSugerencias(texto);
+                if (resultados.isEmpty()) {
+                    popupSugerencias.hide();
+                    return;
+                }
+
+                listaSugerencias.getItems().setAll(resultados);
+                listaSugerencias.getSelectionModel().clearSelection();
+                listaSugerencias.setPrefWidth(Math.max(txtCodigoONombre.getWidth(), 320));
+                listaSugerencias.setPrefHeight(Math.min(resultados.size(), MAX_SUGERENCIAS_VISIBLES) * ALTO_FILA_SUGERENCIA + 2);
+
+                if (!popupSugerencias.isShowing()) {
+                    Bounds b = txtCodigoONombre.localToScreen(txtCodigoONombre.getBoundsInLocal());
+                    popupSugerencias.show(txtCodigoONombre, b.getMinX(), b.getMaxY());
+                }
+            });
+            retardoBusqueda.playFromStart();
+        });
+
+        txtCodigoONombre.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (!popupSugerencias.isShowing()) return;
+
+            int indice = listaSugerencias.getSelectionModel().getSelectedIndex();
+            int total = listaSugerencias.getItems().size();
+
+            switch (e.getCode()) {
+                case DOWN -> {
+                    int destino = Math.min(indice + 1, total - 1);
+                    listaSugerencias.getSelectionModel().select(destino);
+                    listaSugerencias.scrollTo(destino);
+                    e.consume();
+                }
+                case UP -> {
+                    int destino = Math.max(indice - 1, 0);
+                    listaSugerencias.getSelectionModel().select(destino);
+                    listaSugerencias.scrollTo(destino);
+                    e.consume();
+                }
+                case ENTER -> {
+                    if (indice >= 0) {
+                        seleccionar.run();
+                        e.consume();
+                    } else {
+                        popupSugerencias.hide();
+                    }
+                }
+                case ESCAPE -> {
+                    popupSugerencias.hide();
+                    e.consume();
+                }
+                default -> { }
+            }
+        });
+
+        txtCodigoONombre.focusedProperty().addListener((obs, antes, ahora) -> {
+            if (!ahora) popupSugerencias.hide();
+        });
+    }
+
+    private void agregarSugerenciaSeleccionada(Medicamento med) {
+        Lote lote = controladorVentas.procesarSeleccionMedicamento(med);
+        if (lote == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Sin existencias",
+                    "El medicamento " + med.getNombre() + " no tiene stock disponible.");
+            return;
+        }
+        procesarLoteParaCarrito(lote);
+    }
+
+    private void procesarLoteParaCarrito(Lote lote) {
+        if (!controladorVentas.esLoteAptoParaVenta(lote)) {
+            this.loteRechazadoActual = lote;
+            mostrarAlertaRestrictiva();
+            return;
+        }
+        cerrarAlertaCaducado();
+        mostrarLoteSugerido(lote);
+        agregarLoteAlCarrito(lote);
     }
 
     public void buscarUbicacionPorNombre(String nombre) {
@@ -96,8 +322,6 @@ public class VistaPuntoVenta {
         }
     }
 
-
-
     @FXML
     public void capturarCodigoBarras() {
         this.inputCodigo = txtCodigoONombre.getText() == null ? "" : txtCodigoONombre.getText().trim();
@@ -114,16 +338,7 @@ public class VistaPuntoVenta {
             return;
         }
 
-        if (!controladorVentas.esLoteAptoParaVenta(lote)) {
-            this.loteRechazadoActual = lote;
-            mostrarAlertaRestrictiva();
-            txtCodigoONombre.clear();
-            return;
-        }
-
-        cerrarAlertaCaducado();
-        mostrarLoteSugerido(lote);
-        agregarLoteAlCarrito(lote);
+        procesarLoteParaCarrito(lote);
         txtCodigoONombre.clear();
     }
 
@@ -157,24 +372,29 @@ public class VistaPuntoVenta {
     }
 
     private void agregarLoteAlCarrito(Lote lote) {
+        // 1) Si el lote YA está en el carrito, incrementar respetando el stock
         for (DetalleVenta item : carrito) {
             if (item.getIdLote() == lote.getIdLote()) {
                 if (item.getCantidad() + 1 > lote.getCantidad()) {
                     mostrarAlerta(Alert.AlertType.WARNING, "Stock máximo",
-                            "El lote " + lote.getNumeroLote() + " solo tiene " + lote.getCantidad() + " unidades disponibles.");
+                            "El lote " + lote.getNumeroLote() + " solo tiene "
+                                    + lote.getCantidad() + " unidades disponibles.");
                     return;
                 }
                 item.setCantidad(item.getCantidad() + 1);
+                item.setStockMaximoLote(lote.getCantidad());   // 👈 sincroniza stock
                 tblCarrito.refresh();
                 actualizarTotales();
                 return;
             }
         }
 
+        // 2) Si el lote NO está en el carrito, crear nueva fila
         double precioFinal = lote.getPrecioVentaBase();
         String etiquetaNombre = lote.getNombreMedicamento();
 
-        Optional<Descuento> promo = controladorVentas.obtenerDescuentoLote(lote.getIdLote(), promocionesActivas);
+        Optional<Descuento> promo = controladorVentas.obtenerDescuentoLote(
+                lote.getIdLote(), promocionesActivas);
         if (promo.isPresent()) {
             precioFinal = promo.get().aplicarDescuento(precioFinal);
             etiquetaNombre += " (-" + (int) promo.get().getPorcentaje() + "%)";
@@ -183,6 +403,7 @@ public class VistaPuntoVenta {
         DetalleVenta nuevo = new DetalleVenta(0, 0, lote.getIdLote(), 1, precioFinal);
         nuevo.setNombreMedicamento(etiquetaNombre);
         nuevo.setNumeroLote(lote.getNumeroLote());
+        nuevo.setStockMaximoLote(lote.getCantidad());          // 👈 clave
         carrito.add(nuevo);
         actualizarTotales();
     }
