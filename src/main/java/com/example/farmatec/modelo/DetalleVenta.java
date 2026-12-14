@@ -10,6 +10,8 @@ public class DetalleVenta {
     private String nombreMedicamento;
     private String numeroLote;
 
+    private int stockMaximoLote; // no persiste
+
     public DetalleVenta() {}
 
     public DetalleVenta(int idDetalle, int idVenta, int idLote, int cantidad, double precioUnitario) {
@@ -44,4 +46,7 @@ public class DetalleVenta {
 
     public String getNumeroLote() { return numeroLote; }
     public void setNumeroLote(String numeroLote) { this.numeroLote = numeroLote; }
+
+    public int getStockMaximoLote() { return stockMaximoLote; }
+    public void setStockMaximoLote(int stockMaximoLote) { this.stockMaximoLote = stockMaximoLote;}
 }
