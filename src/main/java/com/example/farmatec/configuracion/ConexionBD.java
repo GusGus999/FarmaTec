@@ -12,4 +12,4 @@ public class ConexionBD {
     public static Connection obtenerConexion() throws SQLException {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
-}
+} 

@@ -12,7 +12,7 @@ public class Descuento {
     private int idSesion;
  
     private String descripcionLote;
-
+ 
     public Descuento() {}
 
     public Descuento(int idDescuento, int idLote, double porcentaje, LocalDateTime fechaInicio,

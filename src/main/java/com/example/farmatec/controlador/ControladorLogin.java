@@ -24,7 +24,7 @@ public class ControladorLogin {
             "Perla Rubi Acosta",
             "Leticia Velazquez",
             "sami"
-    );
+    ); 
 
     private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
 

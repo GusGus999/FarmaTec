@@ -24,7 +24,7 @@ public class ControladorVentas {
         }
         return servicioVentas.consultarUbicacionYSugerirFEFO(nombre.trim());
     }
-
+ 
     public Lote procesarLecturaVenta(String codigoBarras) {
         if (codigoBarras == null || codigoBarras.isBlank()) {
             return null;

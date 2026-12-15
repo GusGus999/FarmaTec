@@ -20,7 +20,7 @@ public class ControladorInventario {
     // Consulta y edición de productos
     public List<Medicamento> consultarProductos(String criterio) {
         return servicioInventario.consultarProductos(criterio);
-    }
+    } 
 
     public boolean actualizarProducto(Medicamento med) {
         return servicioInventario.actualizarProducto(med);
