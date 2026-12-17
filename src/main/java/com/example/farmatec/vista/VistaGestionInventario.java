@@ -243,6 +243,13 @@ public class VistaGestionInventario {
         cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Promociones", 1140, 710);
     }
 
+    @FXML
+    public void cerrarSesion() {
+        new com.example.farmatec.controlador.ControladorVentas().cerrarSesion();
+        cambiarVista("/com/example/farmatec/VistaLogin.fxml", "FarmaTec - Iniciar Sesión", 860, 500);
+    }
+
+
 
     private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
         try {

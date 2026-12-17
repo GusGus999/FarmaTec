@@ -17,6 +17,8 @@
 
             <Region HBox.hgrow="ALWAYS" />
             <Label fx:id="lblNombreUsuario" styleClass="navbar-user" text="Usuario" />
+            <Button onAction="#cerrarSesion" styleClass="btn-danger" text="Salir" />
+
         </HBox>
     </top>
 

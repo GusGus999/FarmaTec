@@ -29,6 +29,8 @@ public class VistaRecepcionCompras {
     @FXML private DatePicker dpFechaCaducidad;
     @FXML private TextField txtCantidad;
     @FXML private Label lblSugerenciaDemanda;
+    @FXML private Label lblNombreUsuario;
+
 
     @FXML private TableView<Lote> tblIngresos;
     @FXML private TableColumn<Lote, String> colCodigo;
@@ -52,7 +54,10 @@ public class VistaRecepcionCompras {
         colCaducidad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFechaCaducidad().toString()));
         colCantidad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCantidad() + " pz"));
         colUbicacion.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getUbicacionMedicamento()));
-
+        String usuario = controladorInventario.obtenerNombreUsuarioActual();
+        if (usuario != null) {
+            lblNombreUsuario.setText(usuario);
+        }
         tblIngresos.setItems(historialSesion);
     }
 
@@ -183,6 +188,11 @@ public class VistaRecepcionCompras {
     @FXML public void irAVentas() { cambiarVista("/com/example/farmatec/VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710); }
     @FXML public void irAInventario() { cambiarVista("/com/example/farmatec/VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
     @FXML public void irAAlertas() { cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
+    @FXML public void cerrarSesion() {
+        new com.example.farmatec.controlador.ControladorVentas().cerrarSesion();
+        cambiarVista("/com/example/farmatec/VistaLogin.fxml", "FarmaTec - Iniciar Sesión", 860, 500);
+    }
+
 
     private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
         try {

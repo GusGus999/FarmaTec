@@ -86,23 +86,25 @@
 
 /* Banners de Promociones y Alertas Críticas */
 .promo-banner {
-    -fx-background-color: -color-ocre;
-    -fx-padding: 8 24;
+    -fx-background-color: linear-gradient(to right, #D84315, #FF8F00);
+    -fx-padding: 9 24;
+    -fx-border-color: transparent transparent #FFE082 transparent;
+    -fx-border-width: 0 0 2 0;
 }
 
 .promo-badge {
-    -fx-background-color: -color-oscuro;
-    -fx-text-fill: -color-crema-oliva;
+    -fx-background-color: #FFD600;
+    -fx-text-fill: #2B2130;
     -fx-font-weight: bold;
     -fx-font-size: 11px;
-    -fx-padding: 3 8;
-    -fx-background-radius: 6;
+    -fx-padding: 4 10;
+    -fx-background-radius: 10;
 }
 
 .promo-text {
-    -fx-text-fill: -color-blanco;
+    -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
-    -fx-font-size: 12px;
+    -fx-font-size: 13px;
 }
 
 .alert-danger {

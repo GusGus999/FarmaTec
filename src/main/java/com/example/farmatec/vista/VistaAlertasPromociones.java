@@ -274,6 +274,11 @@ public class VistaAlertasPromociones {
     @FXML public void irAVentas() { cambiarVista("/com/example/farmatec/VistaPuntoVenta.fxml", "FarmaTec - Punto de Venta", 1140, 710); }
     @FXML public void irAInventario() { cambiarVista("/com/example/farmatec/VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
     @FXML public void irACompras() { cambiarVista("/com/example/farmatec/VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710); }
+    @FXML public void cerrarSesion() {
+        new com.example.farmatec.controlador.ControladorVentas().cerrarSesion();
+        cambiarVista("/com/example/farmatec/VistaLogin.fxml", "FarmaTec - Iniciar Sesión", 860, 500);
+    }
+
 
     private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
         try {

@@ -23,9 +23,10 @@
             </HBox>
 
             <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="promo-banner">
-                <Label styleClass="promo-badge" text="PROMOCIONES VIGENTES" />
+                <Label fx:id="lblPromoBadge" styleClass="promo-badge" text="PROMOCIONES VIGENTES" />
                 <Label fx:id="lblPromocionesActivas" styleClass="promo-text" text="Cargando promociones vigentes..." />
             </HBox>
+
         </VBox>
     </top>
 

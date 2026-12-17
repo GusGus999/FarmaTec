@@ -80,4 +80,8 @@ public class ControladorInventario {
         Sesion sesion = servicioAutenticacion.getSesionActual();
         return sesion != null ? sesion.getIdSesion() : 1;
     }
+
+    public void cerrarSesion() {
+        servicioAutenticacion.cerrarSesion();
+    }
 }

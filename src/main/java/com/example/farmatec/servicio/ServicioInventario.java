@@ -46,6 +46,7 @@ public class ServicioInventario {
         return 0.0;
     }
 
+    //Tambien es del CU:3 (Compras)
     public String evaluarNecesidadCompra(int idMedicamento) {
         List<Lote> lotes = loteRepo.obtenerDisponiblesPorMedicamento(idMedicamento);
         int stockVigente = lotes.stream()
