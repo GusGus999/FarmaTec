@@ -69,6 +69,10 @@ public class ServicioVentas {
                 .limit(MAX_SUGERENCIAS)
                 .toList();
     }
+    public Lote obtenerLotePorId(int idLote) {
+        return loteRepo.obtenerPorId(idLote);
+    }
+
 
     public List<Descuento> obtenerPromocionesActivas() {
         return loteRepo.obtenerDescuentosActivos();

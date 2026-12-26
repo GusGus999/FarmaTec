@@ -506,9 +506,37 @@
     -fx-background-color: -color-input-bg;
 }
 
-.table-row-cell:selected {
-    -fx-background-color: rgba(137, 161, 148, 0.35);
+.table-row-cell .table-cell,
+.table-row-cell:selected .table-cell,
+.table-row-cell:focused .table-cell {
     -fx-text-fill: -color-oscuro;
+}
+
+.table-row-cell .text,
+.table-row-cell:selected .text,
+.table-row-cell:focused .text {
+    -fx-fill: -color-oscuro;
+}
+
+.table-row-cell.fila-caducada {
+    -fx-background-color: rgba(161, 64, 22, 0.25);
+}
+
+.table-row-cell.fila-roja {
+    -fx-background-color: rgba(204, 136, 58, 0.28);
+}
+
+.table-row-cell.fila-amarilla {
+    -fx-background-color: rgba(207, 200, 154, 0.45);
+}
+
+/* Estado seleccionado (siempre tiene prioridad sobre el color del semáforo) */
+.table-row-cell:selected,
+.table-row-cell:selected:focused,
+.table-row-cell.fila-caducada:selected,
+.table-row-cell.fila-roja:selected,
+.table-row-cell.fila-amarilla:selected {
+    -fx-background-color: rgba(137, 161, 148, 0.45);
 }
 
 .table-row-cell:selected .text {

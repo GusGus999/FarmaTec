@@ -115,26 +115,39 @@ public class LoteRepository {
     }
 
     public boolean guardarDescuento(Descuento desc) {
-        String sql = "INSERT INTO DESCUENTO (id_lote, porcentaje, fecha_inicio, fecha_fin, tipo_descuento, id_sesion) VALUES (?, ?, ?, ?, ?, ?)";
-        try (Connection conn = ConexionBD.obtenerConexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, desc.getIdLote());
-            ps.setDouble(2, desc.getPorcentaje());
-            ps.setTimestamp(3, Timestamp.valueOf(desc.getFechaInicio()));
-            ps.setTimestamp(4, Timestamp.valueOf(desc.getFechaFin()));
-            ps.setString(5, desc.getTipoDescuento());
-            ps.setInt(6, desc.getIdSesion());
-            return ps.executeUpdate() > 0;
+        String sqlCerrarAnteriores = """
+                DELETE FROM DESCUENTO
+                WHERE id_lote = ? AND NOW() BETWEEN fecha_inicio AND fecha_fin
+                """;
+        String sqlInsertar = """
+                INSERT INTO DESCUENTO (id_lote, porcentaje, fecha_inicio, fecha_fin, tipo_descuento, id_sesion)
+                VALUES (?, ?, ?, ?, ?, ?)
+                """;
+        try (Connection conn = ConexionBD.obtenerConexion()) {
+            try (PreparedStatement psDel = conn.prepareStatement(sqlCerrarAnteriores)) {
+                psDel.setInt(1, desc.getIdLote());
+                psDel.executeUpdate();
+            }
+            try (PreparedStatement ps = conn.prepareStatement(sqlInsertar)) {
+                ps.setInt(1, desc.getIdLote());
+                ps.setDouble(2, desc.getPorcentaje());
+                ps.setTimestamp(3, Timestamp.valueOf(desc.getFechaInicio()));
+                ps.setTimestamp(4, Timestamp.valueOf(desc.getFechaFin()));
+                ps.setString(5, desc.getTipoDescuento());
+                ps.setInt(6, desc.getIdSesion());
+                return ps.executeUpdate() > 0;
+            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
         return false;
     }
 
+
     public List<Descuento> obtenerDescuentosActivos() {
         List<Descuento> activos = new ArrayList<>();
         String sql = """
-                SELECT d.*, m.nombre AS nombre_med, l.numero_lote
+                SELECT d.*, m.nombre AS nombre_med, m.presentacion, l.numero_lote, l.fecha_caducidad
                 FROM DESCUENTO d
                 INNER JOIN LOTE l ON d.id_lote = l.id_lote
                 INNER JOIN MEDICAMENTO m ON l.id_medicamento = m.id_medicamento
@@ -153,7 +166,21 @@ public class LoteRepository {
                         rs.getString("tipo_descuento"),
                         rs.getInt("id_sesion")
                 );
-                d.setDescripcionLote(rs.getString("nombre_med") + " (Lote " + rs.getString("numero_lote") + ") -" + d.getPorcentaje() + "%");
+
+                String nombre = rs.getString("nombre_med");
+                String presentacion = rs.getString("presentacion");
+                java.time.LocalDate cad = rs.getDate("fecha_caducidad").toLocalDate();
+                String cadCorta = String.format("Cad %02d/%02d", cad.getMonthValue(), cad.getYear() % 100);
+                String pct = (d.getPorcentaje() % 1 == 0)
+                        ? String.format("%.0f%%", d.getPorcentaje())
+                        : String.format("%.1f%%", d.getPorcentaje());
+
+                String desc = nombre
+                        + ((presentacion != null && !presentacion.isBlank()) ? " · " + presentacion : "")
+                        + " · " + cadCorta
+                        + " (-" + pct + ")";
+
+                d.setDescripcionLote(desc);
                 activos.add(d);
             }
         } catch (SQLException e) {
@@ -161,6 +188,28 @@ public class LoteRepository {
         }
         return activos;
     }
+
+    public Lote obtenerPorId(int idLote) {
+        String sql = """
+                SELECT l.*, m.nombre AS nombre_med, m.ubicacion, m.precio_venta
+                FROM LOTE l
+                INNER JOIN MEDICAMENTO m ON l.id_medicamento = m.id_medicamento
+                WHERE l.id_lote = ? AND l.cantidad > 0
+                """;
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idLote);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return mapearLote(rs);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
 
     private Lote mapearLote(ResultSet rs) throws SQLException {
         Timestamp tsIngreso = rs.getTimestamp("fecha_ingreso");

@@ -27,13 +27,14 @@
         <HBox spacing="18.0" styleClass="content-wrapper">
             <VBox spacing="14.0" HBox.hgrow="ALWAYS">
                 <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="toolbar-olive">
-                    <Label styleClass="toolbar-label" text="Buscar Medicamento:" />
-                    <TextField fx:id="txtBuscador" onAction="#onBuscarClick" prefWidth="310.0" promptText="Escriba nombre, marca o código de barras..." styleClass="input-search" />
-                    <Button onAction="#onBuscarClick" styleClass="btn-primary" text="Buscar" />
-                    <Button onAction="#cargarCatalogoGeneral" styleClass="btn-success" text="Ver Todo" />
-                    <Region HBox.hgrow="ALWAYS" />
-                    <Label fx:id="lblContador" styleClass="badge-dark" text="0 Productos" />
+                    <Label minWidth="-Infinity" styleClass="toolbar-label" text="Buscar Medicamento:" />
+                    <TextField fx:id="txtBuscador" onAction="#onBuscarClick" prefWidth="240.0"
+                               promptText="Nombre, marca o código..." styleClass="input-search" HBox.hgrow="ALWAYS" />
+                    <Button minWidth="-Infinity" onAction="#onBuscarClick" styleClass="btn-primary" text="Buscar" />
+                    <Button minWidth="-Infinity" onAction="#cargarCatalogoGeneral" styleClass="btn-success" text="Ver Todo" />
+                    <Label fx:id="lblContador" minWidth="-Infinity" styleClass="badge-dark" text="0 Productos" />
                 </HBox>
+
 
                 <VBox spacing="8.0" styleClass="card" VBox.vgrow="ALWAYS">
                     <Label styleClass="section-title" text="Catálogo de Medicamentos y Existencias Vigentes" />

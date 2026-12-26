@@ -28,6 +28,10 @@ import javafx.scene.text.Text;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,10 +49,14 @@ public class VistaPuntoVenta {
     @FXML private Label lblPromocionesActivas;
     @FXML private HBox boxAlertaCaducado;
     @FXML private Label lblMensajeCaducado;
+    @FXML private VBox vboxTicketItems;
+
 
     @FXML private Button btnRecepcionCompras;
     @FXML private Button btnAlertasPromociones;
     @FXML private Button btnGestionUsuarios;
+    @FXML private HBox contenedorPromociones;
+
 
     @FXML private TextField txtCodigoONombre;
     @FXML private Label lblFefoProducto;
@@ -459,15 +467,45 @@ public class VistaPuntoVenta {
     }
 
     public void mostrarRecordatorioPromociones(List<Descuento> activos) {
+        contenedorPromociones.getChildren().clear();
+
         if (activos == null || activos.isEmpty()) {
-            lblPromocionesActivas.setText("Sin descuentos activos hoy.");
-        } else {
-            String resumen = activos.stream()
-                    .map(d -> d.getDescripcionLote().replaceAll("\\s*\\(Lote[^)]*\\)", ""))
-                    .collect(java.util.stream.Collectors.joining("   |   "));
-            lblPromocionesActivas.setText(resumen);
+            Label sinPromos = new Label("Sin descuentos activos hoy.");
+            sinPromos.getStyleClass().add("promo-text");
+            contenedorPromociones.getChildren().add(sinPromos);
+            return;
+        }
+
+        for (Descuento d : activos) {
+            String texto = (d.getDescripcionLote() != null && !d.getDescripcionLote().isBlank())
+                    ? d.getDescripcionLote()
+                    : String.format("Oferta -%.0f%%", d.getPorcentaje());
+
+            Button btnPromo = new Button(texto + "  + Agregar");
+            btnPromo.setStyle(
+                    "-fx-background-color: rgba(255,255,255,0.22);" +
+                            "-fx-text-fill: white;" +
+                            "-fx-font-weight: bold;" +
+                            "-fx-background-radius: 16;" +
+                            "-fx-padding: 4 12 4 12;" +
+                            "-fx-cursor: hand;"
+            );
+            btnPromo.setOnAction(e -> agregarPromocionAlCarrito(d));
+            contenedorPromociones.getChildren().add(btnPromo);
         }
     }
+
+    private void agregarPromocionAlCarrito(Descuento d) {
+        Lote lote = controladorVentas.obtenerLotePorId(d.getIdLote());
+        if (lote == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Lote no disponible",
+                    "El lote de esta promoción ya no tiene stock disponible.");
+            return;
+        }
+        procesarLoteParaCarrito(lote);
+    }
+
+
 
 
     private void agregarLoteAlCarrito(Lote lote) {
@@ -610,8 +648,61 @@ public class VistaPuntoVenta {
             lblAhorroDescuento.setManaged(false);
         }
 
+        actualizarTicket();
         calcularCambio();
     }
+
+    private void actualizarTicket() {
+        if (vboxTicketItems == null) return;
+        vboxTicketItems.getChildren().clear();
+
+        if (carrito.isEmpty()) {
+            Label vacio = new Label("Sin productos en el carrito...");
+            vacio.setStyle("-fx-text-fill: #8E95A0; -fx-font-style: italic; -fx-font-size: 12px;");
+            vboxTicketItems.getChildren().add(vacio);
+            return;
+        }
+
+        for (DetalleVenta d : carrito) {
+            // Quitamos el " (-20%)" del nombre para mostrar el descuento aparte, más limpio
+            String nombreLimpio = d.getNombreMedicamento() != null
+                    ? d.getNombreMedicamento().replaceAll("\\s*\\(-\\d+(?:\\.\\d+)?%\\)", "")
+                    : "Producto";
+
+            Label lblItem = new Label(d.getCantidad() + "x " + nombreLimpio);
+            lblItem.setStyle("-fx-text-fill: #F2F2F2; -fx-font-size: 12px; -fx-font-weight: bold;");
+            lblItem.setWrapText(true);
+
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+
+            Label lblSub = new Label(String.format("$%.2f", d.getSubtotal()));
+            lblSub.setStyle("-fx-text-fill: #F2F2F2; -fx-font-size: 12px; -fx-font-weight: bold;");
+            lblSub.setMinWidth(Region.USE_PREF_SIZE);
+
+            HBox lineaPrincipal = new HBox(6, lblItem, spacer, lblSub);
+            lineaPrincipal.setAlignment(Pos.CENTER_LEFT);
+
+            VBox bloqueProducto = new VBox(1, lineaPrincipal);
+
+            if (d.getPorcentajeDescuento() > 0) {
+                double ahorroItem = d.getSubtotalOriginal() - d.getSubtotal();
+                String textoDesc = String.format(
+                        "   Desc. -%.0f%%  (antes $%.2f · -$%.2f)",
+                        d.getPorcentajeDescuento(),
+                        d.getSubtotalOriginal(),
+                        ahorroItem
+                );
+                Label lblDesc = new Label(textoDesc);
+                lblDesc.setStyle("-fx-text-fill: #E5A967; -fx-font-size: 11px;");
+                bloqueProducto.getChildren().add(lblDesc);
+            }
+
+            vboxTicketItems.getChildren().add(bloqueProducto);
+        }
+    }
+
+
 
     private void calcularCambio() {
         double total = calcularTotalCarrito();

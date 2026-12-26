@@ -14,6 +14,14 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
+import javafx.animation.PauseTransition;
+import javafx.geometry.Bounds;
+import javafx.scene.input.KeyEvent;
+import javafx.stage.Popup;
+import javafx.util.Duration;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
 
 import java.util.List;
 
@@ -45,6 +53,16 @@ public class VistaGestionInventario {
     @FXML private Button btnRecepcionCompras;
     @FXML private Button btnAlertasPromociones;
     @FXML private Label lblMensaje;
+
+    private static final int MAX_SUGERENCIAS_VISIBLES = 8;
+    private static final double ALTO_FILA_SUGERENCIA = 28;
+
+    private final Popup popupSugerencias = new Popup();
+    private final ListView<Medicamento> listaSugerencias = new ListView<>();
+    private final PauseTransition retardoBusqueda = new PauseTransition(Duration.millis(120));
+    private boolean limpiandoBusqueda = false;
+
+
 
     private final ControladorInventario controlador = new ControladorInventario();
     private final ObservableList<Medicamento> datosTabla = FXCollections.observableArrayList();
@@ -94,11 +112,17 @@ public class VistaGestionInventario {
         });
 
         cargarCatalogoGeneral();
+        cargarCatalogoGeneral();
+        configurarAutocompletado();
+
     }
 
     @FXML
     private void cargarCatalogoGeneral() {
+        limpiandoBusqueda = true;
         txtBuscador.clear();
+        limpiandoBusqueda = false;
+        popupSugerencias.hide();
         lblMensaje.setText("");
         limpiarFormulario();
         habilitarFormulario(false);
@@ -288,4 +312,116 @@ public class VistaGestionInventario {
             e.printStackTrace();
         }
     }
+
+    private void configurarAutocompletado() {
+        listaSugerencias.setFixedCellSize(ALTO_FILA_SUGERENCIA);
+        listaSugerencias.setFocusTraversable(false);
+        listaSugerencias.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(Medicamento m, boolean vacio) {
+                super.updateItem(m, vacio);
+                if (vacio || m == null) {
+                    setText(null);
+                    return;
+                }
+                setText(Stream.of(m.getNombre(), m.getConcentracion(), m.getMarca(), m.getPresentacion())
+                        .filter(s -> s != null && !s.isBlank())
+                        .map(String::trim)
+                        .collect(Collectors.joining("  ·  ")));
+            }
+        });
+
+        popupSugerencias.getContent().add(listaSugerencias);
+        popupSugerencias.setAutoHide(true);
+        popupSugerencias.setConsumeAutoHidingEvents(false);
+
+        Runnable seleccionar = () -> {
+            Medicamento elegido = listaSugerencias.getSelectionModel().getSelectedItem();
+            if (elegido == null) return;
+
+            popupSugerencias.hide();
+            limpiandoBusqueda = true;
+            txtBuscador.setText(elegido.getNombre());
+            limpiandoBusqueda = false;
+
+            // Mostrar solo el medicamento elegido en la tabla y abrir su ficha a la derecha
+            datosTabla.setAll(elegido);
+            lblContador.setText("1 Producto en Catálogo");
+            tablaMedicamentos.getSelectionModel().select(elegido);
+            mostrarDetallesProducto(elegido);
+        };
+
+        listaSugerencias.setOnMouseClicked(e -> seleccionar.run());
+
+        txtBuscador.textProperty().addListener((obs, anterior, texto) -> {
+            if (limpiandoBusqueda) return;
+
+            retardoBusqueda.setOnFinished(e -> {
+                if (texto == null || texto.isBlank() || txtBuscador.getScene() == null) {
+                    popupSugerencias.hide();
+                    return;
+                }
+                List<Medicamento> resultados = controlador.consultarProductos(texto.trim());
+                if (resultados == null || resultados.isEmpty()) {
+                    popupSugerencias.hide();
+                    return;
+                }
+
+                listaSugerencias.getItems().setAll(resultados);
+                listaSugerencias.getSelectionModel().clearSelection();
+                listaSugerencias.setPrefWidth(Math.max(txtBuscador.getWidth(), 340));
+                listaSugerencias.setPrefHeight(
+                        Math.min(resultados.size(), MAX_SUGERENCIAS_VISIBLES) * ALTO_FILA_SUGERENCIA + 2
+                );
+
+                if (!popupSugerencias.isShowing()) {
+                    Bounds b = txtBuscador.localToScreen(txtBuscador.getBoundsInLocal());
+                    if (b != null) {
+                        popupSugerencias.show(txtBuscador, b.getMinX(), b.getMaxY());
+                    }
+                }
+            });
+            retardoBusqueda.playFromStart();
+        });
+
+        txtBuscador.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (!popupSugerencias.isShowing()) return;
+
+            int indice = listaSugerencias.getSelectionModel().getSelectedIndex();
+            int total = listaSugerencias.getItems().size();
+
+            switch (e.getCode()) {
+                case DOWN -> {
+                    int destino = Math.min(indice + 1, total - 1);
+                    listaSugerencias.getSelectionModel().select(destino);
+                    listaSugerencias.scrollTo(destino);
+                    e.consume();
+                }
+                case UP -> {
+                    int destino = Math.max(indice - 1, 0);
+                    listaSugerencias.getSelectionModel().select(destino);
+                    listaSugerencias.scrollTo(destino);
+                    e.consume();
+                }
+                case ENTER -> {
+                    if (indice >= 0) {
+                        seleccionar.run();
+                        e.consume();
+                    } else {
+                        popupSugerencias.hide();
+                    }
+                }
+                case ESCAPE -> {
+                    popupSugerencias.hide();
+                    e.consume();
+                }
+                default -> { }
+            }
+        });
+
+        txtBuscador.focusedProperty().addListener((obs, antes, ahora) -> {
+            if (!ahora) popupSugerencias.hide();
+        });
+    }
+
 }

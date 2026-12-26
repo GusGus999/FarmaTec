@@ -52,6 +52,9 @@ public class ControladorVentas {
         }
         return servicioVentas.registrarSalidaInventario(venta, detalles);
     }
+    public Lote obtenerLotePorId(int idLote) {
+        return servicioVentas.obtenerLotePorId(idLote);
+    }
 
     public boolean esLoteAptoParaVenta(Lote lote) {
         return validador.validarVigenciaLote(lote);

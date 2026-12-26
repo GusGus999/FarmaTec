@@ -45,6 +45,10 @@ public class ControladorInventario {
     public String verificarDemandaCompra(int idMedicamento) {
         return servicioInventario.evaluarNecesidadCompra(idMedicamento);
     }
+    public double obtenerPrecioCompra(int idMedicamento) {
+        return servicioInventario.obtenerPrecioCompra(idMedicamento);
+    }
+
 
 
 

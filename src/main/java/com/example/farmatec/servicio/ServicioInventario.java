@@ -38,6 +38,10 @@ public class ServicioInventario {
         if (dias <= 90) return 10.0; // Semáforo Verde preventivo
         return 0.0;
     }
+    public double obtenerPrecioCompra(int idMedicamento) {
+        return medRepo.obtenerPrecioCompraPorId(idMedicamento);
+    }
+
 
     public double calcularDescuentoDemanda(int idMedicamento) {
         int vendidosMes = ventaRepo.obtenerTotalVendido(idMedicamento, LocalDate.now().minusDays(30), LocalDate.now());

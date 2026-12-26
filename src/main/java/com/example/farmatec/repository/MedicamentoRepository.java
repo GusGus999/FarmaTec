@@ -130,4 +130,21 @@ public class MedicamentoRepository {
                 rs.getString("ubicacion")
         );
     }
+
+    public double obtenerPrecioCompraPorId(int idMedicamento) {
+        String sql = "SELECT precio_compra FROM MEDICAMENTO WHERE id_medicamento = ?";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idMedicamento);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getDouble("precio_compra");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0.0;
+    }
+
 }

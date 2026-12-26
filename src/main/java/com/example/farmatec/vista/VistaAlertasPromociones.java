@@ -76,26 +76,25 @@ public class VistaAlertasPromociones {
         colEstadoSemaforo.setCellValueFactory(c -> new SimpleStringProperty(obtenerEtiquetaSemaforo(c.getValue())));
 
         // Colorear fila según semáforo
+        // Colorear fila según semáforo usando clases CSS (evita bugs de reciclado)
         tablaLotesSemaforo.setRowFactory(tv -> new TableRow<>() {
             @Override
             protected void updateItem(Lote lote, boolean empty) {
                 super.updateItem(lote, empty);
-                if (empty || lote == null) {
-                    setStyle("");
-                } else {
+                getStyleClass().removeAll("fila-caducada", "fila-roja", "fila-amarilla");
+                if (!empty && lote != null) {
                     long dias = lote.getDiasRestantes();
                     if (dias <= 0) {
-                        setStyle("-fx-background-color: rgba(161, 64, 22, 0.25);"); // Terracota suave (Caducado)
+                        getStyleClass().add("fila-caducada");
                     } else if (dias <= 30) {
-                        setStyle("-fx-background-color: rgba(204, 136, 58, 0.28);"); // Rojo/Ocre intenso (<=30d)
+                        getStyleClass().add("fila-roja");
                     } else if (dias <= 60) {
-                        setStyle("-fx-background-color: rgba(207, 200, 154, 0.45);"); // Amarillo oliva (<=60d)
-                    } else {
-                        setStyle("");
+                        getStyleClass().add("fila-amarilla");
                     }
                 }
             }
         });
+
 
         tablaLotesSemaforo.setItems(lotesSemaforizados);
 
@@ -199,6 +198,26 @@ public class VistaAlertasPromociones {
                 return;
             }
 
+            double precioVenta = loteSeleccionado.getPrecioVentaBase();
+            double precioCompra = controladorInventario.obtenerPrecioCompra(loteSeleccionado.getIdMedicamento());
+
+            double descuentoMaximo = 0.0;
+            if (precioVenta > 0 && precioCompra < precioVenta) {
+                descuentoMaximo = Math.floor(((precioVenta - precioCompra) / precioVenta) * 10000.0) / 100.0;
+            }
+
+            if (porcentaje <= 0 || porcentaje > descuentoMaximo) {
+                mostrarAlerta(
+                        Alert.AlertType.WARNING,
+                        "Descuento no permitido",
+                        String.format(
+                                "Para no vender por debajo del costo ($%.2f), el descuento máximo permitido para este medicamento es %.2f%%.",
+                                precioCompra, descuentoMaximo
+                        )
+                );
+                return;
+            }
+
             LocalDateTime dtInicio = inicio.atStartOfDay();
             LocalDateTime dtFin = fin.atTime(LocalTime.MAX);
 
@@ -213,12 +232,13 @@ public class VistaAlertasPromociones {
                 limpiarFormulario();
             } else {
                 mostrarAlerta(Alert.AlertType.ERROR, "Datos Inválidos",
-                        "Verifique que el porcentaje sea mayor a 0 y menor a 100, y que la fecha fin sea posterior al inicio.");
+                        "Verifique que el porcentaje sea válido y que la fecha fin sea posterior al inicio.");
             }
         } catch (NumberFormatException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Formato Inválido", "Ingrese un porcentaje numérico válido.");
         }
     }
+
 
     @FXML
     public void onRegistrarMermaClick() {

@@ -23,9 +23,16 @@
             </HBox>
 
             <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="promo-banner">
-                <Label fx:id="lblPromoBadge" styleClass="promo-badge" text="PROMOCIONES VIGENTES" />
-                <Label fx:id="lblPromocionesActivas" styleClass="promo-text" text="Cargando promociones vigentes..." />
+                <Label fx:id="lblPromoBadge" minWidth="-Infinity" styleClass="promo-badge" text="PROMOCIONES VIGENTES" />
+                <ScrollPane fitToHeight="true" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER"
+                            style="-fx-background: transparent; -fx-background-color: transparent; -fx-padding: 0 0 6 0;"
+                            HBox.hgrow="ALWAYS">
+                    <HBox fx:id="contenedorPromociones" alignment="CENTER_LEFT" spacing="8.0" style="-fx-padding: 2 4 4 4;" />
+                </ScrollPane>
             </HBox>
+
+
+
 
         </VBox>
     </top>
@@ -79,10 +86,25 @@
                     </TableView>
                 </VBox>
 
-                <VBox prefHeight="448.0" prefWidth="340.0" spacing="12.0" styleClass="card-dark">
+                <VBox prefWidth="340.0" spacing="7.0" styleClass="card-dark" style="-fx-padding: 14 16 14 16;">
                     <Label styleClass="section-title-light" text="Resumen de Cobro" />
 
-                    <VBox alignment="CENTER_RIGHT" spacing="4.0" styleClass="card-dark-summary-box">
+
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="AS_NEEDED"
+                                minHeight="110.0" prefHeight="150.0"
+                                style="-fx-background: transparent; -fx-background-color: rgba(255,255,255,0.05); -fx-background-radius: 8; -fx-padding: 6;"
+                                VBox.vgrow="ALWAYS">
+                        <VBox fx:id="vboxTicketItems" spacing="6.0" style="-fx-background-color: transparent;">
+                            <Label text="Sin productos en el carrito..."
+                                   style="-fx-text-fill: #8E95A0; -fx-font-style: italic; -fx-font-size: 12px;" />
+                        </VBox>
+                    </ScrollPane>
+
+
+                    <Region prefHeight="1.0"
+                            style="-fx-border-color: rgba(255,255,255,0.22); -fx-border-style: segments(4, 4); -fx-border-width: 1 0 0 0;" />
+
+                    <VBox alignment="CENTER_RIGHT" spacing="2.0" styleClass="card-dark-summary-box" style="-fx-padding: 10 12 10 12;">
                         <Label styleClass="total-caption" text="TOTAL A PAGAR" />
                         <HBox alignment="BASELINE_RIGHT" spacing="10.0">
                             <Label fx:id="lblTotal" styleClass="total-amount" text="\$0.00" />
@@ -100,11 +122,11 @@
                         <Label fx:id="lblCambio" styleClass="change-amount" text="\$0.00" />
                     </HBox>
 
-                    <Region VBox.vgrow="ALWAYS" />
-
-                    <Button maxWidth="1.7976931348623157E308" onAction="#confirmarCobroVenta" styleClass="btn-success-lg" text="Confirmar Cobro" />
-                    <Button maxWidth="1.7976931348623157E308" onAction="#cancelarVenta" styleClass="btn-danger-lg" text="Cancelar Venta" />
+                    <Button maxWidth="1.7976931348623157E308" onAction="#confirmarCobroVenta" styleClass="btn-success-lg" style="-fx-padding: 9;" text="Confirmar Cobro" />
+                    <Button maxWidth="1.7976931348623157E308" onAction="#cancelarVenta" styleClass="btn-danger-lg" style="-fx-padding: 8;" text="Cancelar Venta" />
                 </VBox>
+
+
             </HBox>
         </VBox>
     </center>
