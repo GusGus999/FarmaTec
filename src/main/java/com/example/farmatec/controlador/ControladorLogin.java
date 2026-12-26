@@ -9,7 +9,7 @@ import java.util.List;
 
 public class ControladorLogin {
 
-    public static final String USUARIO_POR_DEFECTO = "sami";
+    public static final String USUARIO_POR_DEFECTO = "SuperAdmin";
 
     private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
     private final UsuarioRepository usuarioRepository = new UsuarioRepository();

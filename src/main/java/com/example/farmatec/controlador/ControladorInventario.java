@@ -46,6 +46,8 @@ public class ControladorInventario {
         return servicioInventario.evaluarNecesidadCompra(idMedicamento);
     }
 
+
+
     // Alertas y promociones
     public List<Lote> obtenerLotesSemaforizados() {
         return servicioInventario.evaluarCaducidadesDiarias();
