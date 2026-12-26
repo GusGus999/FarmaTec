@@ -6,6 +6,8 @@ import com.example.farmatec.modelo.Usuario;
 
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class UsuarioRepository {
 
@@ -93,4 +95,20 @@ public class UsuarioRepository {
             e.printStackTrace();
         }
     }
+
+    public List<String> obtenerNombresUsuarios() {
+        List<String> nombres = new ArrayList<>();
+        String sql = "SELECT nombre FROM USUARIO ORDER BY nombre";
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                nombres.add(rs.getString("nombre"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return nombres;
+    }
+
 }

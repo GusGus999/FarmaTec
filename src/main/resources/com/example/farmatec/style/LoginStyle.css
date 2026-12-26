@@ -138,3 +138,17 @@
     -fx-font-weight: bold;
     -fx-font-size: 12px;
 }
+
+.btn-login-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: -color-oscuro;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-underline: true;
+    -fx-cursor: hand;
+}
+
+.btn-login-link:hover {
+    -fx-text-fill: -color-salvia;
+}
+

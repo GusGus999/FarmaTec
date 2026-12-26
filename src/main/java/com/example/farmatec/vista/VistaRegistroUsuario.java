@@ -1,0 +1,68 @@
+package com.example.farmatec.vista;
+
+import com.example.farmatec.app.App;
+import com.example.farmatec.controlador.ControladorLogin;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import javafx.stage.Stage;
+
+public class VistaRegistroUsuario {
+
+    @FXML private TextField txtNombre;
+    @FXML private ComboBox<String> cmbRol;
+    @FXML private PasswordField txtPassword;
+    @FXML private PasswordField txtConfirmarPassword;
+    @FXML private Label lblMensaje;
+
+    private final ControladorLogin controlador = new ControladorLogin();
+
+    @FXML
+    public void initialize() {
+        cmbRol.getItems().addAll("Administrador", "Despachador");
+        cmbRol.setValue("Despachador");
+    }
+
+    @FXML
+    public void registrarUsuario() {
+        String error = controlador.registrarUsuario(
+                txtNombre.getText(),
+                cmbRol.getValue(),
+                txtPassword.getText(),
+                txtConfirmarPassword.getText()
+        );
+
+        if (error != null) {
+            lblMensaje.setText(error);
+            return;
+        }
+
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+        alerta.setTitle("Usuario registrado");
+        alerta.setHeaderText(null);
+        alerta.setContentText("El usuario '" + txtNombre.getText().trim() + "' fue creado correctamente.");
+        alerta.showAndWait();
+
+        volverAlLogin();
+    }
+
+    @FXML
+    public void volverAlLogin() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    App.class.getResource("/com/example/farmatec/VistaLogin.fxml"));
+            Stage stage = (Stage) txtNombre.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), 900, 540));
+            stage.setTitle("FarmaTec");
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            lblMensaje.setText("Error al volver al login: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+}

@@ -74,6 +74,8 @@
 
 
             <Button maxWidth="1.7976931348623157E308" onAction="#iniciarSesion" prefHeight="44.0" styleClass="btn-login-submit" text="Ingresar al Sistema" />
+            <Button maxWidth="1.7976931348623157E308" onAction="#abrirRegistroUsuario" prefHeight="32.0" styleClass="btn-login-link" text="Crear nuevo usuario" />
+
 
             <Label fx:id="lblMensajeError" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="login-error-message" wrapText="true" />
         </VBox>

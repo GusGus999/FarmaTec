@@ -74,6 +74,22 @@ public class VistaLogin {
         abrirPuntoVenta();
     }
 
+    @FXML
+    public void abrirRegistroUsuario() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    App.class.getResource("/com/example/farmatec/VistaRegistroUsuario.fxml"));
+            Stage stage = (Stage) cmbUsuario.getScene().getWindow();
+            stage.setScene(new Scene(loader.load(), 900, 540));
+            stage.setTitle("FarmaTec - Registro de Usuario");
+            stage.centerOnScreen();
+        } catch (Exception e) {
+            lblMensajeError.setText("Error al abrir el registro: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+
     private void abrirPuntoVenta() {
         try {
             FXMLLoader loader = new FXMLLoader(
