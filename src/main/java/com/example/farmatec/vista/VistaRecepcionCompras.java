@@ -71,7 +71,7 @@ public class VistaRecepcionCompras {
 
         medicamentoActual = controladorInventario.buscarMedicamentoPorCodigo(codigo);
         if (medicamentoActual != null) {
-            lblEstadoProducto.setText("✓ Producto en Catálogo (Solo sumar lote)");
+            lblEstadoProducto.setText("✓ Producto en Catálogo (Puede ajustar precios y sumar lote)");
             lblEstadoProducto.setStyle("-fx-background-color: #89A194; -fx-text-fill: #322938; -fx-font-weight: bold; -fx-padding: 6 14; -fx-background-radius: 8;");
 
             txtMarca.setText(medicamentoActual.getMarca());
@@ -83,12 +83,16 @@ public class VistaRecepcionCompras {
             txtUbicacion.setText(medicamentoActual.getUbicacion());
 
             setCamposMedicamentoEditables(false);
+            txtPrecioCompra.setEditable(true);
+            txtPrecioVenta.setEditable(true);
+
             lblSugerenciaDemanda.setText("Demanda: " + controladorInventario.verificarDemandaCompra(medicamentoActual.getIdMedicamento()));
             txtNumeroLote.requestFocus();
         } else {
             mostrarFormularioProductoNuevo();
         }
     }
+
 
     public void mostrarFormularioProductoNuevo() {
         medicamentoActual = null;
@@ -117,17 +121,33 @@ public class VistaRecepcionCompras {
         }
 
         try {
-            Medicamento med = (medicamentoActual != null) ? medicamentoActual : new Medicamento(
-                    0,
-                    codigo,
-                    txtMarca.getText().trim(),
-                    txtNombre.getText().trim(),
-                    txtConcentracion.getText().trim(),
-                    txtPresentacion.getText().trim(),
-                    Double.parseDouble(txtPrecioCompra.getText().trim()),
-                    Double.parseDouble(txtPrecioVenta.getText().trim()),
-                    txtUbicacion.getText().trim()
-            );
+            double precioCompra = Double.parseDouble(txtPrecioCompra.getText().trim());
+            double precioVenta = Double.parseDouble(txtPrecioVenta.getText().trim());
+
+            if (precioCompra <= 0 || precioVenta <= 0) {
+                mostrarAlerta(Alert.AlertType.WARNING, "Precios inválidos",
+                        "Los precios de compra y venta deben ser mayores a 0.");
+                return;
+            }
+
+            Medicamento med;
+            if (medicamentoActual != null) {
+                medicamentoActual.setPrecioCompra(precioCompra);
+                medicamentoActual.setPrecioVenta(precioVenta);
+                med = medicamentoActual;
+            } else {
+                med = new Medicamento(
+                        0,
+                        codigo,
+                        txtMarca.getText().trim(),
+                        txtNombre.getText().trim(),
+                        txtConcentracion.getText().trim(),
+                        txtPresentacion.getText().trim(),
+                        precioCompra,
+                        precioVenta,
+                        txtUbicacion.getText().trim()
+                );
+            }
 
             Lote lote = new Lote();
             lote.setNumeroLote(txtNumeroLote.getText() == null ? "" : txtNumeroLote.getText().trim());
@@ -152,6 +172,7 @@ public class VistaRecepcionCompras {
             mostrarAlerta(Alert.AlertType.ERROR, "Formato Inválido",
                     "Precio de compra, precio de venta y cantidad deben ser valores numéricos válidos.");
         }
+
     }
 
     @FXML

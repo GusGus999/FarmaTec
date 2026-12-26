@@ -103,8 +103,16 @@ public class ServicioInventario {
             if (!medRepo.guardar(med)) return false;
             lote.setIdMedicamento(med.getIdMedicamento());
         } else {
+            if (med.getPrecioCompra() > 0 && med.getPrecioVenta() > 0
+                    && (med.getPrecioCompra() != existente.getPrecioCompra()
+                    || med.getPrecioVenta() != existente.getPrecioVenta())) {
+                existente.setPrecioCompra(med.getPrecioCompra());
+                existente.setPrecioVenta(med.getPrecioVenta());
+                medRepo.actualizar(existente);
+            }
             lote.setIdMedicamento(existente.getIdMedicamento());
         }
+
 
         lote.setEstado(lote.getDiasRestantes() <= 60 ? "Proximo a vencer" : "Vigente");
         if (loteRepo.guardar(lote)) {
@@ -128,10 +136,14 @@ public class ServicioInventario {
     }
 
     public boolean darDeBajaMerma(int idLote, int cantidadRetirada, int idSesion) {
-        if (loteRepo.actualizarEstado(idLote, "Caducado", true)) {
+        if (cantidadRetirada <= 0) {
+            return false;
+        }
+        if (loteRepo.descontarMerma(idLote, cantidadRetirada)) {
             logRepo.registrarLog(new RegistroTransaccion("BAJA_MERMA", idSesion, idLote, cantidadRetirada));
             return true;
         }
         return false;
     }
+
 }

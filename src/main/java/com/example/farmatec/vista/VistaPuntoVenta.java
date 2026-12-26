@@ -573,18 +573,31 @@ public class VistaPuntoVenta {
         }
 
         double total = calcularTotalCarrito();
-        if (!txtEfectivo.getText().isBlank()) {
-            try {
-                double recibido = Double.parseDouble(txtEfectivo.getText().trim());
-                if (recibido < total) {
-                    mostrarAlerta(Alert.AlertType.WARNING, "Efectivo insuficiente", "El monto recibido es menor al total a pagar.");
-                    return;
-                }
-            } catch (NumberFormatException e) {
-                mostrarAlerta(Alert.AlertType.ERROR, "Monto inválido", "Ingrese un valor numérico válido en efectivo recibido.");
-                return;
-            }
+        String textoEfectivo = txtEfectivo.getText() == null ? "" : txtEfectivo.getText().trim();
+
+        if (textoEfectivo.isEmpty()) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Efectivo requerido", "Ingrese el monto recibido antes de confirmar el cobro.");
+            txtEfectivo.requestFocus();
+            return;
         }
+
+        double recibido;
+        try {
+            recibido = Double.parseDouble(textoEfectivo);
+        } catch (NumberFormatException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Monto inválido", "Ingrese un valor numérico válido en efectivo recibido.");
+            txtEfectivo.requestFocus();
+            return;
+        }
+
+        if (recibido < total) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Efectivo insuficiente",
+                    String.format("El monto recibido ($%.2f) es menor al total a pagar ($%.2f).", recibido, total));
+            txtEfectivo.requestFocus();
+            return;
+        }
+
+        double cambio = recibido - total;
 
         Venta venta = new Venta();
         venta.setIdSesion(controladorVentas.obtenerIdSesionActual());
@@ -592,7 +605,8 @@ public class VistaPuntoVenta {
         boolean ok = controladorVentas.confirmarCobro(venta, new ArrayList<>(carrito));
         if (ok) {
             mostrarAlerta(Alert.AlertType.INFORMATION, "Venta Registrada",
-                    String.format("Cobro completado por $%.2f.\nInventario actualizado correctamente.", total));
+                    String.format("Cobro completado por $%.2f.\nRecibido: $%.2f  |  Cambio: $%.2f\nInventario actualizado correctamente.",
+                            total, recibido, cambio));
             cancelarVenta();
             promocionesActivas = controladorVentas.obtenerPromocionesActivas();
             mostrarRecordatorioPromociones(promocionesActivas);
@@ -600,6 +614,7 @@ public class VistaPuntoVenta {
             mostrarAlerta(Alert.AlertType.ERROR, "Error en Venta", "No se pudo completar la operación.");
         }
     }
+
 
     @FXML
     public void cancelarVenta() {

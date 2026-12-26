@@ -227,4 +227,25 @@ public class LoteRepository {
         lote.setPrecioVentaBase(rs.getDouble("precio_venta"));
         return lote;
     }
+
+    public boolean descontarMerma(int idLote, int cantidad) {
+        String sql = """
+                UPDATE LOTE
+                SET cantidad = cantidad - ?,
+                    estado = CASE WHEN (cantidad - ?) <= 0 THEN 'Caducado' ELSE estado END
+                WHERE id_lote = ? AND cantidad >= ?
+                """;
+        try (Connection conn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, cantidad);
+            ps.setInt(2, cantidad);
+            ps.setInt(3, idLote);
+            ps.setInt(4, cantidad);
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
 }
