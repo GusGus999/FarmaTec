@@ -576,7 +576,6 @@
 }
 
 
-/* Precio original tachado y etiqueta de descuento en Resumen de Cobro */
 .total-original-strikethrough {
     -fx-fill: #B8B0BE;
     -fx-font-size: 17px;
@@ -592,7 +591,7 @@
     -fx-background-radius: 6;
 }
 
-/* Botón icono bote de basura */
+
 .btn-trash-icon {
     -fx-background-color: #FDEDEC;
     -fx-border-color: #F5B7B1;
@@ -610,3 +609,51 @@
 .btn-trash-icon:pressed {
     -fx-background-color: #F5B7B1;
 }
+
+
+.promo-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.promo-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.promo-scroll .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+    -fx-pref-height: 6px;
+    -fx-padding: 0;
+}
+
+.promo-scroll .scroll-bar:horizontal .track {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+    -fx-background-radius: 999;
+}
+
+.promo-scroll .scroll-bar:horizontal .thumb {
+    -fx-background-color: rgba(255, 224, 130, 0.9);
+    -fx-background-radius: 999;
+}
+
+.promo-scroll .scroll-bar:horizontal .thumb:hover {
+    -fx-background-color: #FFD600;
+}
+
+.promo-scroll .scroll-bar:horizontal .increment-button,
+.promo-scroll .scroll-bar:horizontal .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+    -fx-opacity: 0;
+}
+
+.promo-scroll .scroll-bar:horizontal .increment-arrow,
+.promo-scroll .scroll-bar:horizontal .decrement-arrow {
+    -fx-shape: "";
+    -fx-padding: 0;
+}
+
