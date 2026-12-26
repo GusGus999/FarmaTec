@@ -96,7 +96,24 @@
 }
 
 .login-password-input {
-    -fx-padding: 0 12;
+    -fx-padding: 0 38 0 12;
+}
+
+.btn-toggle-password {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-cursor: hand;
+    -fx-padding: 4 6 4 6;
+}
+
+.btn-toggle-password:hover .icono-ojo {
+    -fx-fill: -color-salvia;
+}
+
+.icono-ojo {
+    -fx-fill: -color-texto-secundario;
+    -fx-scale-x: 0.78;
+    -fx-scale-y: 0.78;
 }
 
 .btn-login-submit {

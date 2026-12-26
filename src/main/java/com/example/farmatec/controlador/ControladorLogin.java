@@ -9,11 +9,11 @@ public class ControladorLogin {
     /**
      ServicioAutenticacion Auth = new ServicioAutenticacion();
     public ControladorLogin() {
-        if (Auth.registrarUsuario("Gustavo", "Administrador", "gusgus")) {
+        if (Auth.registrarUsuario("perla", "Administrador", "1234")) {
             System.out.println("ok");
         }
     }
-     **/
+    **/
 
     public static final String USUARIO_POR_DEFECTO = "sami";
 
@@ -23,7 +23,8 @@ public class ControladorLogin {
             "Jose Samuel Irineo",
             "Perla Rubi Acosta",
             "Leticia Velazquez",
-            "sami"
+            "sami",
+            "perla"
     ); 
 
     private final ServicioAutenticacion servicioAutenticacion = new ServicioAutenticacion();
