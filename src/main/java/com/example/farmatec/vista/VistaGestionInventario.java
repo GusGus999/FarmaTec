@@ -3,6 +3,8 @@ package com.example.farmatec.vista;
 import com.example.farmatec.app.App;
 import com.example.farmatec.controlador.ControladorInventario;
 import com.example.farmatec.modelo.Medicamento;
+import com.example.farmatec.modelo.Usuario;
+import com.example.farmatec.servicio.ServicioAutenticacion;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -40,11 +42,14 @@ public class VistaGestionInventario {
 
     @FXML private Button btnGuardar;
     @FXML private Button btnCancelar;
+    @FXML private Button btnRecepcionCompras;
+    @FXML private Button btnAlertasPromociones;
     @FXML private Label lblMensaje;
 
     private final ControladorInventario controlador = new ControladorInventario();
     private final ObservableList<Medicamento> datosTabla = FXCollections.observableArrayList();
     private Medicamento medicamentoSeleccionado;
+    private boolean puedeEditar = false;
 
     @FXML
     public void initialize() {
@@ -52,6 +57,25 @@ public class VistaGestionInventario {
         if (nombre != null) {
             lblNombreUsuario.setText(nombre);
         }
+
+        Usuario actual = ServicioAutenticacion.getUsuarioActual();
+        this.puedeEditar = actual != null && actual.puedeEditarInventario();
+
+        if (!puedeEditar) {
+            btnGuardar.setVisible(false);
+            btnGuardar.setManaged(false);
+            btnCancelar.setVisible(false);
+            btnCancelar.setManaged(false);
+            if (btnRecepcionCompras != null) {
+                btnRecepcionCompras.setVisible(false);
+                btnRecepcionCompras.setManaged(false);
+            }
+            if (btnAlertasPromociones != null) {
+                btnAlertasPromociones.setVisible(false);
+                btnAlertasPromociones.setManaged(false);
+            }
+        }
+
         colCodigo.setCellValueFactory(new PropertyValueFactory<>("codigoBarras"));
         colNombre.setCellValueFactory(new PropertyValueFactory<>("nombre"));
         colMarca.setCellValueFactory(new PropertyValueFactory<>("marca"));
@@ -63,9 +87,9 @@ public class VistaGestionInventario {
         tablaMedicamentos.setItems(datosTabla);
         habilitarFormulario(false);
 
-        tablaMedicamentos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, actual) -> {
-            if (actual != null) {
-                mostrarDetallesProducto(actual);
+        tablaMedicamentos.getSelectionModel().selectedItemProperty().addListener((obs, anterior, actualMed) -> {
+            if (actualMed != null) {
+                mostrarDetallesProducto(actualMed);
             }
         });
 
@@ -129,11 +153,15 @@ public class VistaGestionInventario {
         txtPrecioCompra.setText(String.valueOf(med.getPrecioCompra()));
         txtPrecioVenta.setText(String.valueOf(med.getPrecioVenta()));
 
-        habilitarFormulario(true);
+        habilitarFormulario(this.puedeEditar);
     }
 
     @FXML
     private void onGuardarClick() {
+        if (!puedeEditar) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Acceso restringido", "Solo un Administrador o Superusuario puede editar el inventario.");
+            return;
+        }
         if (medicamentoSeleccionado != null) {
             editarCamposProducto(medicamentoSeleccionado);
         }
@@ -248,8 +276,6 @@ public class VistaGestionInventario {
         new com.example.farmatec.controlador.ControladorVentas().cerrarSesion();
         cambiarVista("/com/example/farmatec/VistaLogin.fxml", "FarmaTec - Iniciar Sesión", 860, 500);
     }
-
-
 
     private void cambiarVista(String fxml, String titulo, int ancho, int alto) {
         try {

@@ -1,6 +1,7 @@
 package com.example.farmatec.controlador;
 
 import com.example.farmatec.modelo.Sesion;
+import com.example.farmatec.modelo.Usuario;
 import com.example.farmatec.repository.UsuarioRepository;
 import com.example.farmatec.servicio.ServicioAutenticacion;
 
@@ -39,17 +40,26 @@ public class ControladorLogin {
         return null;
     }
 
-    public String registrarUsuario(String nombre, String rol, String password, String confirmarPassword) {
+    public String registrarUsuario(String nombre, String rolNuevo, String password, String confirmarPassword) {
+        Usuario actual = ServicioAutenticacion.getUsuarioActual();
+        if (actual == null || !actual.puedeGestionarUsuarios()) {
+            return "No tienes permisos para crear usuarios.";
+        }
+
+        // Regla de jerarquía: Admin solo puede crear Despachadores
+        if (actual.esAdministrador() && !"Despachador".equalsIgnoreCase(rolNuevo)) {
+            return "Un Administrador solo puede crear usuarios de tipo Despachador.";
+        }
+
+        // Nadie puede crear otro Superusuario desde la interfaz
+        if ("Superusuario".equalsIgnoreCase(rolNuevo)) {
+            return "No es posible crear otro Superusuario desde aquí.";
+        }
+
         if (nombre == null || nombre.isBlank()) {
             return "Ingrese el nombre completo.";
         }
-        if (rol == null || rol.isBlank()) {
-            return "Seleccione un rol.";
-        }
-        if (password == null || password.isBlank()) {
-            return "Ingrese una contraseña.";
-        }
-        if (password.length() < 4) {
+        if (password == null || password.length() < 4) {
             return "La contraseña debe tener al menos 4 caracteres.";
         }
         if (!password.equals(confirmarPassword)) {
@@ -59,7 +69,7 @@ public class ControladorLogin {
             return "Ya existe un usuario con ese nombre.";
         }
 
-        boolean ok = servicioAutenticacion.registrarUsuario(nombre.trim(), rol, password);
-        return ok ? null : "No se pudo registrar el usuario en la base de datos.";
+        boolean ok = servicioAutenticacion.registrarUsuario(nombre.trim(), rolNuevo, password);
+        return ok ? null : "No se pudo registrar el usuario.";
     }
 }

@@ -6,7 +6,9 @@ import com.example.farmatec.modelo.Descuento;
 import com.example.farmatec.modelo.DetalleVenta;
 import com.example.farmatec.modelo.Lote;
 import com.example.farmatec.modelo.Medicamento;
+import com.example.farmatec.modelo.Usuario;
 import com.example.farmatec.modelo.Venta;
+import com.example.farmatec.servicio.ServicioAutenticacion;
 
 import javafx.animation.PauseTransition;
 import javafx.beans.property.SimpleStringProperty;
@@ -43,6 +45,10 @@ public class VistaPuntoVenta {
     @FXML private Label lblPromocionesActivas;
     @FXML private HBox boxAlertaCaducado;
     @FXML private Label lblMensajeCaducado;
+
+    @FXML private Button btnRecepcionCompras;
+    @FXML private Button btnAlertasPromociones;
+    @FXML private Button btnGestionUsuarios;
 
     @FXML private TextField txtCodigoONombre;
     @FXML private Label lblFefoProducto;
@@ -82,7 +88,8 @@ public class VistaPuntoVenta {
             lblCajero.setText(nombreCajero);
         }
 
-        // Fija el alto uniforme de todas las filas para evitar que los botones se bajen
+        aplicarPermisosPorRol();
+
         tblCarrito.setFixedCellSize(42);
 
         colMedicamento.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreMedicamento()));
@@ -130,6 +137,24 @@ public class VistaPuntoVenta {
         mostrarRecordatorioPromociones(promocionesActivas);
 
         configurarAutocompletado();
+    }
+
+    private void aplicarPermisosPorRol() {
+        Usuario actual = ServicioAutenticacion.getUsuarioActual();
+        boolean esAdminOSuper = actual != null && (actual.esSuperusuario() || actual.esAdministrador());
+
+        if (btnRecepcionCompras != null) {
+            btnRecepcionCompras.setVisible(esAdminOSuper);
+            btnRecepcionCompras.setManaged(esAdminOSuper);
+        }
+        if (btnAlertasPromociones != null) {
+            btnAlertasPromociones.setVisible(esAdminOSuper);
+            btnAlertasPromociones.setManaged(esAdminOSuper);
+        }
+        if (btnGestionUsuarios != null) {
+            btnGestionUsuarios.setVisible(esAdminOSuper);
+            btnGestionUsuarios.setManaged(esAdminOSuper);
+        }
     }
 
     /**
@@ -183,7 +208,6 @@ public class VistaPuntoVenta {
 
     /**
      * Configura la columna final con un icono de bote de basura rojo por cada fila.
-     * Solo aparece en filas que tienen un producto; si se elimina, desaparece.
      */
     private void configurarColEliminar() {
         colEliminar.setCellFactory(col -> new TableCell<DetalleVenta, Void>() {
@@ -438,14 +462,15 @@ public class VistaPuntoVenta {
         if (activos == null || activos.isEmpty()) {
             lblPromocionesActivas.setText("Sin descuentos activos hoy.");
         } else {
-            String resumen = String.join("   |   ",
-                    activos.stream().map(Descuento::getDescripcionLote).toList());
+            String resumen = activos.stream()
+                    .map(d -> d.getDescripcionLote().replaceAll("\\s*\\(Lote[^)]*\\)", ""))
+                    .collect(java.util.stream.Collectors.joining("   |   "));
             lblPromocionesActivas.setText(resumen);
         }
     }
 
+
     private void agregarLoteAlCarrito(Lote lote) {
-        // 1) Si el lote YA está en el carrito, incrementar respetando el stock
         for (DetalleVenta item : carrito) {
             if (item.getIdLote() == lote.getIdLote()) {
                 if (item.getCantidad() + 1 > lote.getCantidad()) {
@@ -462,7 +487,6 @@ public class VistaPuntoVenta {
             }
         }
 
-        // 2) Si el lote NO está en el carrito, crear nueva fila con precio base y descuento (si aplica)
         double precioBase = lote.getPrecioVentaBase();
         double precioFinal = precioBase;
         double pctDescuento = 0.0;
@@ -487,7 +511,6 @@ public class VistaPuntoVenta {
         actualizarTotales();
     }
 
-    // onAction del FXML
     @FXML
     public void buscarUbicacionPorNombre() {
         this.inputCodigo = txtCodigoONombre.getText() == null ? "" : txtCodigoONombre.getText().trim();
@@ -603,6 +626,7 @@ public class VistaPuntoVenta {
     @FXML public void irAInventario() { cambiarVista("/com/example/farmatec/VistaGestionInventario.fxml", "FarmaTec - Inventario", 1220, 710); }
     @FXML public void irACompras() { cambiarVista("/com/example/farmatec/VistaRecepcionCompras.fxml", "FarmaTec - Recepción de Compras", 1140, 710); }
     @FXML public void irAAlertas() { cambiarVista("/com/example/farmatec/VistaAlertasPromociones.fxml", "FarmaTec - Alertas y Remates", 1140, 710); }
+    @FXML public void irARegistroUsuario() { cambiarVista("/com/example/farmatec/VistaRegistroUsuario.fxml", "FarmaTec - Gestión de Usuarios", 900, 540); }
 
     @FXML
     public void cerrarSesion() {

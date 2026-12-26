@@ -10,7 +10,7 @@ public class ServicioAutenticacion {
     private static Sesion sesionActual;
     private final UsuarioRepository usuarioRepository = new UsuarioRepository();
 
-    public String encriptarPassword(String passwordPlana) {
+    public static String encriptarPassword(String passwordPlana) {
         if (passwordPlana == null || passwordPlana.isBlank()) {
             throw new IllegalArgumentException("La contraseña no puede estar vacía.");
         }
@@ -78,4 +78,9 @@ public class ServicioAutenticacion {
     public boolean haySesionActiva() {
         return sesionActual != null;
     }
+
+    public static Usuario getUsuarioActual() {
+        return (sesionActual != null) ? sesionActual.getUsuario() : null;
+    }
+
 }

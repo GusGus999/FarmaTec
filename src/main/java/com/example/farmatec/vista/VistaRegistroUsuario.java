@@ -2,6 +2,8 @@ package com.example.farmatec.vista;
 
 import com.example.farmatec.app.App;
 import com.example.farmatec.controlador.ControladorLogin;
+import com.example.farmatec.modelo.Usuario;
+import com.example.farmatec.servicio.ServicioAutenticacion;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
@@ -24,9 +26,17 @@ public class VistaRegistroUsuario {
 
     @FXML
     public void initialize() {
-        cmbRol.getItems().addAll("Administrador", "Despachador");
-        cmbRol.setValue("Despachador");
+        Usuario actual = ServicioAutenticacion.getUsuarioActual();
+        if (actual != null && actual.esSuperusuario()) {
+            cmbRol.getItems().addAll("Administrador", "Despachador");
+            cmbRol.setValue("Administrador");
+        } else {
+            cmbRol.getItems().add("Despachador");
+            cmbRol.setValue("Despachador");
+            cmbRol.setDisable(true); // El Admin no puede cambiarlo a Administrador
+        }
     }
+
 
     @FXML
     public void registrarUsuario() {
