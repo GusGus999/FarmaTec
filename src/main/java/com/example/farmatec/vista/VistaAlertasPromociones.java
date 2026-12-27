@@ -260,11 +260,11 @@ public class VistaAlertasPromociones {
             int restante = stockActual - cantidad;
             String mensajeConfirmacion = (restante == 0)
                     ? "¿Confirma dar de baja las " + cantidad + " unidades restantes del lote "
-                    + loteSeleccionado.getNumeroLote() + " (" + loteSeleccionado.getNombreMedicamento()
-                    + ")?\nEl stock pasará a 0 y se marcará como Caducado."
+                      + loteSeleccionado.getNumeroLote() + " (" + loteSeleccionado.getNombreMedicamento()
+                      + ")?\nEl stock pasará a 0 y se marcará como Caducado."
                     : "¿Confirma dar de baja " + cantidad + " unidades del lote "
-                    + loteSeleccionado.getNumeroLote() + " (" + loteSeleccionado.getNombreMedicamento()
-                    + ")?\nQuedarán " + restante + " pz en este lote.";
+                      + loteSeleccionado.getNumeroLote() + " (" + loteSeleccionado.getNombreMedicamento()
+                      + ")?\nQuedarán " + restante + " pz en este lote.";
 
             Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
             confirmacion.setTitle("Confirmar Baja por Merma");
@@ -276,7 +276,7 @@ public class VistaAlertasPromociones {
                 if (ok) {
                     mostrarAlerta(Alert.AlertType.INFORMATION, "Merma Registrada",
                             "Se retiraron " + cantidad + " pz del lote " + loteSeleccionado.getNumeroLote()
-                                    + ". Stock restante: " + restante + " pz.");
+                            + ". Stock restante: " + restante + " pz.");
                     cargarLotesSemaforizados();
                     cargarPromocionesActivas();
                     limpiarFormulario();
@@ -288,7 +288,6 @@ public class VistaAlertasPromociones {
             mostrarAlerta(Alert.AlertType.ERROR, "Formato Inválido", "Ingrese una cantidad entera válida.");
         }
     }
-
 
     @FXML
     public void limpiarFormulario() {

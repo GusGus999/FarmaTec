@@ -13,6 +13,9 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
+
 public class VistaRecepcionCompras {
     @FXML private TextField txtCodigoBarras;
     @FXML private Label lblEstadoProducto;
@@ -44,11 +47,11 @@ public class VistaRecepcionCompras {
     private final ObservableList<Lote> historialSesion = FXCollections.observableArrayList();
 
     private Medicamento medicamentoActual;
-    private String ultimoCodigoBuscado = "";
+    private final Map<Lote, String> codigosPorLote = new IdentityHashMap<>();
 
     @FXML
     public void initialize() {
-        colCodigo.setCellValueFactory(c -> new SimpleStringProperty(ultimoCodigoBuscado));
+        colCodigo.setCellValueFactory(c -> new SimpleStringProperty(codigosPorLote.getOrDefault(c.getValue(), "")));
         colMedicamento.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNombreMedicamento()));
         colLote.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getNumeroLote()));
         colCaducidad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFechaCaducidad().toString()));
@@ -85,14 +88,12 @@ public class VistaRecepcionCompras {
             setCamposMedicamentoEditables(false);
             txtPrecioCompra.setEditable(true);
             txtPrecioVenta.setEditable(true);
-
             lblSugerenciaDemanda.setText("Demanda: " + controladorInventario.verificarDemandaCompra(medicamentoActual.getIdMedicamento()));
             txtNumeroLote.requestFocus();
         } else {
             mostrarFormularioProductoNuevo();
         }
     }
-
 
     public void mostrarFormularioProductoNuevo() {
         medicamentoActual = null;
@@ -156,7 +157,7 @@ public class VistaRecepcionCompras {
 
             boolean guardado = controladorInventario.registrarIngresoCompra(med, lote);
             if (guardado) {
-                ultimoCodigoBuscado = codigo;
+                codigosPorLote.put(lote, codigo);
                 lote.setNombreMedicamento(med.getNombre() + " " + med.getConcentracion());
                 lote.setUbicacionMedicamento(med.getUbicacion());
                 historialSesion.add(0, lote);
@@ -172,7 +173,6 @@ public class VistaRecepcionCompras {
             mostrarAlerta(Alert.AlertType.ERROR, "Formato Inválido",
                     "Precio de compra, precio de venta y cantidad deben ser valores numéricos válidos.");
         }
-
     }
 
     @FXML

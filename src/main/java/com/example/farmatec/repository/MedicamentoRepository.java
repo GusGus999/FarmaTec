@@ -57,7 +57,19 @@ public class MedicamentoRepository {
 
     public List<Medicamento> buscarPorNombreOMarca(String criterio) {
         List<Medicamento> lista = new ArrayList<>();
-        String sql = "SELECT * FROM MEDICAMENTO WHERE nombre LIKE ? OR marca LIKE ? OR codigo_barras LIKE ? ORDER BY nombre ASC";
+        String sql = """
+                SELECT m.*,
+                       COALESCE((
+                           SELECT SUM(l.cantidad)
+                           FROM LOTE l
+                           WHERE l.id_medicamento = m.id_medicamento
+                             AND l.cantidad > 0
+                             AND l.fecha_caducidad > CURDATE()
+                       ), 0) AS stock_vigente
+                FROM MEDICAMENTO m
+                WHERE m.nombre LIKE ? OR m.marca LIKE ? OR m.codigo_barras LIKE ?
+                ORDER BY m.nombre ASC
+                """;
         String filtro = "%" + (criterio == null ? "" : criterio.trim()) + "%";
         try (Connection conn = ConexionBD.obtenerConexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -66,7 +78,9 @@ public class MedicamentoRepository {
             ps.setString(3, filtro);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    lista.add(mapearMedicamento(rs));
+                    Medicamento med = mapearMedicamento(rs);
+                    med.setStockVigente(rs.getInt("stock_vigente"));
+                    lista.add(med);
                 }
             }
         } catch (SQLException e) {
@@ -92,7 +106,20 @@ public class MedicamentoRepository {
     }
 
     public List<Medicamento> buscarPorNombreOMarca(String criterio, int limite) {
-        String sql = "SELECT * FROM MEDICAMENTO WHERE LOWER(nombre) LIKE ? OR LOWER(marca) LIKE ? ORDER BY nombre LIMIT ?";
+        String sql = """
+                SELECT m.*,
+                       COALESCE((
+                           SELECT SUM(l.cantidad)
+                           FROM LOTE l
+                           WHERE l.id_medicamento = m.id_medicamento
+                             AND l.cantidad > 0
+                             AND l.fecha_caducidad > CURDATE()
+                       ), 0) AS stock_vigente
+                FROM MEDICAMENTO m
+                WHERE LOWER(m.nombre) LIKE ? OR LOWER(m.marca) LIKE ?
+                ORDER BY m.nombre
+                LIMIT ?
+                """;
         String patron = "%" + criterio.toLowerCase() + "%";
         List<Medicamento> resultados = new ArrayList<>();
 
@@ -103,12 +130,9 @@ public class MedicamentoRepository {
             ps.setInt(3, limite);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    resultados.add(new Medicamento(
-                            rs.getInt("id_medicamento"), rs.getString("codigo_barras"),
-                            rs.getString("marca"), rs.getString("nombre"),
-                            rs.getString("concentracion"), rs.getString("presentacion"),
-                            rs.getDouble("precio_compra"), rs.getDouble("precio_venta"),
-                            rs.getString("ubicacion")));
+                    Medicamento med = mapearMedicamento(rs);
+                    med.setStockVigente(rs.getInt("stock_vigente"));
+                    resultados.add(med);
                 }
             }
         } catch (SQLException e) {

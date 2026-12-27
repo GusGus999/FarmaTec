@@ -105,14 +105,13 @@ public class ServicioInventario {
         } else {
             if (med.getPrecioCompra() > 0 && med.getPrecioVenta() > 0
                     && (med.getPrecioCompra() != existente.getPrecioCompra()
-                    || med.getPrecioVenta() != existente.getPrecioVenta())) {
+                        || med.getPrecioVenta() != existente.getPrecioVenta())) {
                 existente.setPrecioCompra(med.getPrecioCompra());
                 existente.setPrecioVenta(med.getPrecioVenta());
                 medRepo.actualizar(existente);
             }
             lote.setIdMedicamento(existente.getIdMedicamento());
         }
-
 
         lote.setEstado(lote.getDiasRestantes() <= 60 ? "Proximo a vencer" : "Vigente");
         if (loteRepo.guardar(lote)) {
@@ -145,5 +144,4 @@ public class ServicioInventario {
         }
         return false;
     }
-
 }

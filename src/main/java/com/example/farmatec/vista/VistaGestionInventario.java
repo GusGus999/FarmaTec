@@ -100,7 +100,7 @@ public class VistaGestionInventario {
         colPresentacion.setCellValueFactory(new PropertyValueFactory<>("presentacion"));
         colUbicacion.setCellValueFactory(new PropertyValueFactory<>("ubicacion"));
         colPrecioVenta.setCellValueFactory(new PropertyValueFactory<>("precioVenta"));
-        colStock.setCellValueFactory(cellData -> new SimpleStringProperty("10 pz"));
+        colStock.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getStockVigente() + " pz"));
 
         tablaMedicamentos.setItems(datosTabla);
         habilitarFormulario(false);

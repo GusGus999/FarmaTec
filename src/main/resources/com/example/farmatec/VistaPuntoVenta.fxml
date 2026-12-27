@@ -22,17 +22,23 @@
                 <Button onAction="#cerrarSesion" styleClass="btn-danger" text="Salir" />
             </HBox>
 
-            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="promo-banner">
+            <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="promo-banner">
                 <Label fx:id="lblPromoBadge" minWidth="-Infinity" styleClass="promo-badge" text="PROMOCIONES VIGENTES" />
-                <ScrollPane fitToHeight="true" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER"
-                            minHeight="44.0" prefHeight="46.0"
+                <ScrollPane fitToHeight="false" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER"
+                            minHeight="44.0" prefHeight="44.0"
                             styleClass="promo-scroll"
                             HBox.hgrow="ALWAYS">
-                    <HBox fx:id="contenedorPromociones" alignment="CENTER_LEFT" spacing="8.0" style="-fx-padding: 2 4 10 4;" />
+                    <HBox fx:id="contenedorPromociones" alignment="CENTER_LEFT" spacing="8.0"
+                          style="-fx-padding: 2 6 10 4;" />
                 </ScrollPane>
             </HBox>
+
+
+
+
         </VBox>
     </top>
+
 
     <center>
         <VBox spacing="14.0" styleClass="content-wrapper-compact">

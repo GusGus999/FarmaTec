@@ -232,7 +232,7 @@ public class VistaPuntoVenta {
                 iconoBasura.setScaleY(0.85);
 
                 btnEliminar.setGraphic(iconoBasura);
-                btnEliminar.getStyleClass().add("btn-trash-cell");
+                btnEliminar.getStyleClass().add("btn-trash-icon");
                 btnEliminar.setTooltip(new Tooltip("Eliminar producto del carrito"));
                 btnEliminar.setFocusTraversable(false);
 
@@ -576,7 +576,8 @@ public class VistaPuntoVenta {
         String textoEfectivo = txtEfectivo.getText() == null ? "" : txtEfectivo.getText().trim();
 
         if (textoEfectivo.isEmpty()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Efectivo requerido", "Ingrese el monto recibido antes de confirmar el cobro.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Efectivo requerido",
+                    "Ingrese el monto recibido antes de confirmar el cobro.");
             txtEfectivo.requestFocus();
             return;
         }
@@ -585,7 +586,8 @@ public class VistaPuntoVenta {
         try {
             recibido = Double.parseDouble(textoEfectivo);
         } catch (NumberFormatException e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Monto inválido", "Ingrese un valor numérico válido en efectivo recibido.");
+            mostrarAlerta(Alert.AlertType.ERROR, "Monto inválido",
+                    "Ingrese un valor numérico válido en efectivo recibido.");
             txtEfectivo.requestFocus();
             return;
         }
@@ -614,7 +616,6 @@ public class VistaPuntoVenta {
             mostrarAlerta(Alert.AlertType.ERROR, "Error en Venta", "No se pudo completar la operación.");
         }
     }
-
 
     @FXML
     public void cancelarVenta() {

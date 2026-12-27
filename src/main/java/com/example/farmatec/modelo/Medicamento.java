@@ -10,6 +10,7 @@ public class Medicamento {
     private double precioCompra;
     private double precioVenta;
     private String ubicacion;
+    private int stockVigente;
 
     public Medicamento() {}
  
@@ -53,6 +54,9 @@ public class Medicamento {
 
     public String getUbicacion() { return ubicacion; }
     public void setUbicacion(String ubicacion) { this.ubicacion = ubicacion; }
+
+    public int getStockVigente() { return stockVigente; }
+    public void setStockVigente(int stockVigente) { this.stockVigente = stockVigente; }
 
     @Override
     public String toString() {

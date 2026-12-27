@@ -64,14 +64,21 @@ public class VistaRegistroUsuario {
     @FXML
     public void volverAlLogin() {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    App.class.getResource("/com/example/farmatec/VistaLogin.fxml"));
+            boolean haySesion = ServicioAutenticacion.getUsuarioActual() != null;
+            String fxml = haySesion
+                    ? "/com/example/farmatec/VistaPuntoVenta.fxml"
+                    : "/com/example/farmatec/VistaLogin.fxml";
+            int ancho = haySesion ? 1140 : 860;
+            int alto = haySesion ? 710 : 500;
+            String titulo = haySesion ? "FarmaTec - Punto de Venta" : "FarmaTec - Iniciar Sesión";
+
+            FXMLLoader loader = new FXMLLoader(App.class.getResource(fxml));
             Stage stage = (Stage) txtNombre.getScene().getWindow();
-            stage.setScene(new Scene(loader.load(), 900, 540));
-            stage.setTitle("FarmaTec");
+            stage.setScene(new Scene(loader.load(), ancho, alto));
+            stage.setTitle(titulo);
             stage.centerOnScreen();
         } catch (Exception e) {
-            lblMensaje.setText("Error al volver al login: " + e.getMessage());
+            lblMensaje.setText("Error al cambiar de pantalla: " + e.getMessage());
             e.printStackTrace();
         }
     }
