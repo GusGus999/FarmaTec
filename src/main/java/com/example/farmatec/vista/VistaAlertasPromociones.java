@@ -81,7 +81,7 @@ public class VistaAlertasPromociones {
             @Override
             protected void updateItem(Lote lote, boolean empty) {
                 super.updateItem(lote, empty);
-                getStyleClass().removeAll("fila-caducada", "fila-roja", "fila-amarilla");
+                getStyleClass().removeAll("fila-caducada", "fila-roja", "fila-amarilla", "fila-verde");
                 if (!empty && lote != null) {
                     long dias = lote.getDiasRestantes();
                     if (dias <= 0) {
@@ -90,8 +90,11 @@ public class VistaAlertasPromociones {
                         getStyleClass().add("fila-roja");
                     } else if (dias <= 60) {
                         getStyleClass().add("fila-amarilla");
+                    } else if (dias <= 90) {
+                        getStyleClass().add("fila-verde");
                     }
                 }
+
             }
         });
 

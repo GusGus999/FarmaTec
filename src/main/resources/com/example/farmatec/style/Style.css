@@ -575,6 +575,9 @@
     -fx-opacity: 0.6;
 }
 
+.table-row-cell.fila-verde {
+    -fx-background-color: rgba(137, 161, 148, 0.28); /* o #D4EFDF si lo quieren verde más claro */
+}
 
 /* Precio original tachado y etiqueta de descuento en Resumen de Cobro */
 .total-original-strikethrough {
