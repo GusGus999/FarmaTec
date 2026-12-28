@@ -14,8 +14,9 @@
 
                 <Button styleClass="nav-btn-active" text="Punto de Venta" />
                 <Button onAction="#irAInventario" styleClass="nav-btn" text="Inventario" />
-                <Button onAction="#irACompras" styleClass="nav-btn" text="Recepción Compras" />
-                <Button onAction="#irAAlertas" styleClass="nav-btn" text="Alertas y Promociones" />
+                <Button fx:id="btnRecepcionCompras" onAction="#irACompras" styleClass="nav-btn" text="Recepción Compras" />
+                <Button fx:id="btnAlertasPromociones" onAction="#irAAlertas" styleClass="nav-btn" text="Alertas y Promociones" />
+
 
                 <Region HBox.hgrow="ALWAYS" />
                 <Label fx:id="lblCajero" styleClass="navbar-user" text="Caja Activa" />
