@@ -42,36 +42,63 @@
         <VBox maxWidth="380.0" spacing="12.0" styleClass="login-card">
             <VBox spacing="4.0">
                 <Label styleClass="login-welcome-title" text="Crear Usuario" />
-                <Label styleClass="login-welcome-subtitle" text="Complete los datos del nuevo integrante." wrapText="true" />
+                <Label fx:id="lblSubtitulo" styleClass="login-welcome-subtitle"
+                       text="Paso 1: Seleccione el tipo de usuario a crear." wrapText="true" />
             </VBox>
 
             <Separator />
 
-            <VBox spacing="4.0">
-                <Label styleClass="login-field-label" text="NOMBRE COMPLETO" />
-                <TextField fx:id="txtNombre" prefHeight="38.0" promptText="Ej. Juan Pérez" styleClass="login-input" />
+            <!-- PASO 1: Seleccionar rol -->
+            <VBox fx:id="panePaso1" spacing="12.0">
+                <VBox spacing="4.0">
+                    <Label styleClass="login-field-label" text="¿QUÉ USUARIO DESEA CREAR?" />
+                    <ComboBox fx:id="cmbRol" maxWidth="1.7976931348623157E308" prefHeight="38.0" styleClass="login-input" />
+                </VBox>
+                <Button maxWidth="1.7976931348623157E308" onAction="#irAPasoCredenciales"
+                        prefHeight="42.0" styleClass="btn-login-submit" text="Continuar" />
             </VBox>
 
-            <VBox spacing="4.0">
-                <Label styleClass="login-field-label" text="ROL" />
-                <ComboBox fx:id="cmbRol" maxWidth="1.7976931348623157E308" prefHeight="38.0" styleClass="login-input" />
+            <!-- PASO 2: Validar credenciales de autorización -->
+            <VBox fx:id="panePaso2" managed="false" spacing="12.0" visible="false">
+                <VBox spacing="4.0">
+                    <Label styleClass="login-field-label" text="USUARIO AUTORIZADOR" />
+                    <ComboBox fx:id="cmbAutorizador" maxWidth="1.7976931348623157E308" prefHeight="38.0" styleClass="login-input" />
+                </VBox>
+                <VBox spacing="4.0">
+                    <Label styleClass="login-field-label" text="CONTRASEÑA DE AUTORIZACIÓN" />
+                    <PasswordField fx:id="txtPasswordAuth" onAction="#verificarAutorizacion"
+                                   prefHeight="38.0" promptText="Ingrese contraseña" styleClass="login-input" />
+                </VBox>
+                <Button maxWidth="1.7976931348623157E308" onAction="#verificarAutorizacion"
+                        prefHeight="42.0" styleClass="btn-login-submit" text="Verificar Permisos" />
+                <Button maxWidth="1.7976931348623157E308" onAction="#volverAPaso1"
+                        prefHeight="30.0" styleClass="btn-login-link" text="Cambiar rol" />
             </VBox>
 
-            <VBox spacing="4.0">
-                <Label styleClass="login-field-label" text="CONTRASEÑA" />
-                <PasswordField fx:id="txtPassword" prefHeight="38.0" promptText="Mínimo 4 caracteres" styleClass="login-input" />
+            <!-- PASO 3: Crear el nuevo usuario -->
+            <VBox fx:id="panePaso3" managed="false" spacing="12.0" visible="false">
+                <VBox spacing="4.0">
+                    <Label styleClass="login-field-label" text="NOMBRE COMPLETO" />
+                    <TextField fx:id="txtNombre" prefHeight="38.0" promptText="Ej. Juan Pérez" styleClass="login-input" />
+                </VBox>
+                <VBox spacing="4.0">
+                    <Label styleClass="login-field-label" text="CONTRASEÑA" />
+                    <PasswordField fx:id="txtPassword" prefHeight="38.0" promptText="Mínimo 4 caracteres" styleClass="login-input" />
+                </VBox>
+                <VBox spacing="4.0">
+                    <Label styleClass="login-field-label" text="CONFIRMAR CONTRASEÑA" />
+                    <PasswordField fx:id="txtConfirmarPassword" onAction="#registrarUsuario"
+                                   prefHeight="38.0" promptText="Repita la contraseña" styleClass="login-input" />
+                </VBox>
+                <Button maxWidth="1.7976931348623157E308" onAction="#registrarUsuario"
+                        prefHeight="42.0" styleClass="btn-login-submit" text="Registrar Usuario" />
             </VBox>
 
-            <VBox spacing="4.0">
-                <Label styleClass="login-field-label" text="CONFIRMAR CONTRASEÑA" />
-                <PasswordField fx:id="txtConfirmarPassword" onAction="#registrarUsuario" prefHeight="38.0" promptText="Repita la contraseña" styleClass="login-input" />
-            </VBox>
+            <Button maxWidth="1.7976931348623157E308" onAction="#volverAlLogin"
+                    prefHeight="34.0" styleClass="btn-login-link" text="Volver al inicio de sesión" />
 
-            <Button maxWidth="1.7976931348623157E308" onAction="#registrarUsuario" prefHeight="42.0" styleClass="btn-login-submit" text="Registrar Usuario" />
-
-            <Button maxWidth="1.7976931348623157E308" onAction="#volverAlLogin" prefHeight="34.0" styleClass="btn-login-link" text="Volver al inicio de sesión" />
-
-            <Label fx:id="lblMensaje" alignment="CENTER" maxWidth="1.7976931348623157E308" styleClass="login-error-message" wrapText="true" />
+            <Label fx:id="lblMensaje" alignment="CENTER" maxWidth="1.7976931348623157E308"
+                   styleClass="login-error-message" wrapText="true" />
         </VBox>
     </VBox>
 </HBox>

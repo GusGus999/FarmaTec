@@ -46,12 +46,10 @@ public class ControladorLogin {
             return "No tienes permisos para crear usuarios.";
         }
 
-        // Regla de jerarquía: Admin solo puede crear Despachadores
         if (actual.esAdministrador() && !"Despachador".equalsIgnoreCase(rolNuevo)) {
             return "Un Administrador solo puede crear usuarios de tipo Despachador.";
         }
 
-        // Nadie puede crear otro Superusuario desde la interfaz
         if ("Superusuario".equalsIgnoreCase(rolNuevo)) {
             return "No es posible crear otro Superusuario desde aquí.";
         }
