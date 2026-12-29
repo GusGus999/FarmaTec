@@ -125,6 +125,10 @@ public class ServicioInventario {
         if (porcentaje <= 0 || porcentaje >= 100 || fin.isBefore(inicio)) {
             return false;
         }
+        Lote lote = loteRepo.obtenerPorId(idLote);
+        if (lote == null || validador.estaCaducado(lote.getFechaCaducidad())) {
+            return false;
+        }
         String tipo = porcentaje >= 30 ? "Semaforo Rojo" : "Semaforo Amarillo";
         Descuento desc = new Descuento(0, idLote, porcentaje, inicio, fin, tipo, idSesion);
         if (loteRepo.guardarDescuento(desc)) {

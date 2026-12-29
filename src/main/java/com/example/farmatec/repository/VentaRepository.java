@@ -16,7 +16,7 @@ public class VentaRepository {
                 UPDATE LOTE
                 SET cantidad = cantidad - ?,
                     estado = CASE WHEN (cantidad - ?) <= 0 THEN 'Agotado' ELSE estado END
-                WHERE id_lote = ? AND cantidad >= ?
+                WHERE id_lote = ? AND cantidad >= ? AND fecha_caducidad > CURDATE()
                 """;
         String sqlLog = "INSERT INTO REGISTRO_TRANSACCION (tipo, fecha_hora, id_sesion, id_lote, cantidad) VALUES ('VENTA', NOW(), ?, ?, ?)";
 
